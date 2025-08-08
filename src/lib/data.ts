@@ -86,20 +86,66 @@ export const departments: Department[] = [
   { id: 'dep5', name: 'Information Technology' },
 ];
 
-export type Class = {
+export type Classroom = {
   id: string;
   name: string;
-  department: string;
-  year: number;
-  section: string;
   ipAddress: string;
 };
 
-export const classes: Class[] = [
-  { id: 'c1', name: 'CS101 - Intro to Programming', department: 'Computer Science & Engineering', year: 2, section: 'A', ipAddress: '192.168.1.101' },
-  { id: 'c2', name: 'PHY203 - Classical Mechanics', department: 'Electronics & Communication', year: 1, section: 'B', ipAddress: '192.168.1.102' },
-  { id: 'c3', name: 'LIT310 - Shakespeare', department: 'Information Technology', year: 3, section: 'A', ipAddress: '192.168.1.103' },
+export const classrooms: Classroom[] = [
+    { id: 'cr1', name: 'Room 301, Science Hall', ipAddress: '172.16.58.100' },
+    { id: 'cr2', name: 'Room 214, Tech Building', ipAddress: '172.16.58.101' },
+    { id: 'cr3', name: 'Room 105, Library Wing', ipAddress: '172.16.58.102' },
 ];
+
+export type Course = {
+  id: string;
+  name: string;
+  courseCode: string;
+  department: string;
+  year: number;
+  section: string;
+  classroomId: string;
+  classroomName: string;
+  ipAddress: string;
+};
+
+export const courses: Course[] = [
+  { 
+    id: 'c1', 
+    name: 'Intro to Programming', 
+    courseCode: 'CS101', 
+    department: 'Computer Science & Engineering', 
+    year: 2, 
+    section: 'A', 
+    classroomId: 'cr2',
+    classroomName: 'Room 214, Tech Building',
+    ipAddress: '172.16.58.101'
+  },
+  { 
+    id: 'c2', 
+    name: 'Classical Mechanics', 
+    courseCode: 'PHY203', 
+    department: 'Electronics & Communication', 
+    year: 1, 
+    section: 'B', 
+    classroomId: 'cr1',
+    classroomName: 'Room 301, Science Hall',
+    ipAddress: '172.16.58.100'
+  },
+  { 
+    id: 'c3', 
+    name: 'Shakespeare', 
+    courseCode: 'LIT310', 
+    department: 'Information Technology', 
+    year: 3, 
+    section: 'A', 
+    classroomId: 'cr3',
+    classroomName: 'Room 105, Library Wing',
+    ipAddress: '172.16.58.102'
+  },
+];
+
 
 export const studentDetails = {
   name: "Alex Johnson",

@@ -36,117 +36,201 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { classes, departments } from "@/lib/data";
-import { ClipboardList, PlusCircle } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { courses, departments, classrooms, Classroom } from "@/lib/data";
+import { ClipboardList, PlusCircle, Building, BookOpen } from "lucide-react";
 
 export function ClassManagementWidget() {
-  const [isDialogOpen, setDialogOpen] = useState(false);
+  const [isCourseDialogOpen, setCourseDialogOpen] = useState(false);
+  const [isClassroomDialogOpen, setClassroomDialogOpen] = useState(false);
 
   return (
     <Card id="class-management">
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
+      <CardHeader>
           <CardTitle className="font-headline flex items-center gap-2">
-            <ClipboardList className="w-6 h-6" /> Class Management
+            <ClipboardList className="w-6 h-6" /> Class & Course Management
           </CardTitle>
-          <CardDescription>Create and manage classes and student groups.</CardDescription>
-        </div>
-        <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm">
-              <PlusCircle className="w-4 h-4 mr-2" /> Create Class
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[480px]">
-            <DialogHeader>
-              <DialogTitle>Create a New Class</DialogTitle>
-              <DialogDescription>
-                Fill in the details to create a new class. The IP address will be used for attendance verification.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="name" className="text-right">
-                  Class Name
-                </Label>
-                <Input id="name" placeholder="e.g., CS101" className="col-span-3" />
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="department" className="text-right">
-                  Department
-                </Label>
-                <Select>
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Select a department" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {departments.map((dept) => (
-                      <SelectItem key={dept.id} value={dept.id}>
-                        {dept.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="year" className="text-right">
-                  Year
-                </Label>
-                 <Select>
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Select a year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="1">1st Year</SelectItem>
-                    <SelectItem value="2">2nd Year</SelectItem>
-                    <SelectItem value="3">3rd Year</SelectItem>
-                    <SelectItem value="4">4th Year</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-               <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="section" className="text-right">
-                  Section
-                </Label>
-                <Input id="section" placeholder="e.g., A" className="col-span-3" />
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="ip-address" className="text-right">
-                  Classroom IP
-                </Label>
-                <Input id="ip-address" placeholder="e.g., 192.168.1.100" className="col-span-3" />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-              <Button onClick={() => setDialogOpen(false)}>Create Class</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+          <CardDescription>Create classrooms with IP addresses, then assign them to courses.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Class Name</TableHead>
-              <TableHead>Department</TableHead>
-              <TableHead>Year</TableHead>
-              <TableHead>Section</TableHead>
-              <TableHead>IP Address</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {classes.map((c) => (
-              <TableRow key={c.id}>
-                <TableCell className="font-medium">{c.name}</TableCell>
-                <TableCell>{c.department}</TableCell>
-                <TableCell className="text-center">{c.year}</TableCell>
-                <TableCell className="text-center">{c.section}</TableCell>
-                <TableCell className="font-mono text-xs">{c.ipAddress}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+         <Tabs defaultValue="courses">
+          <div className="flex justify-between items-center mb-4">
+            <TabsList>
+              <TabsTrigger value="courses"><BookOpen className="w-4 h-4 mr-2" />Courses</TabsTrigger>
+              <TabsTrigger value="classrooms"><Building className="w-4 h-4 mr-2" />Classrooms</TabsTrigger>
+            </TabsList>
+            
+          </div>
+          <TabsContent value="courses">
+            <div className="flex justify-end mb-4">
+               <Dialog open={isCourseDialogOpen} onOpenChange={setCourseDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm">
+                    <PlusCircle className="w-4 h-4 mr-2" /> Create Course
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[480px]">
+                  <DialogHeader>
+                    <DialogTitle>Create a New Course</DialogTitle>
+                    <DialogDescription>
+                      Fill in the details to create a new course and assign it to a classroom.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="name" className="text-right">
+                        Course Name
+                      </Label>
+                      <Input id="name" placeholder="e.g., Intro to Programming" className="col-span-3" />
+                    </div>
+                     <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="course-code" className="text-right">
+                        Course Code
+                      </Label>
+                      <Input id="course-code" placeholder="e.g., CS101" className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="department" className="text-right">
+                        Department
+                      </Label>
+                      <Select>
+                        <SelectTrigger className="col-span-3">
+                          <SelectValue placeholder="Select a department" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {departments.map((dept) => (
+                            <SelectItem key={dept.id} value={dept.id}>
+                              {dept.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="year" className="text-right">
+                        Year
+                      </Label>
+                      <Select>
+                        <SelectTrigger className="col-span-3">
+                          <SelectValue placeholder="Select a year" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="1">1st Year</SelectItem>
+                          <SelectItem value="2">2nd Year</SelectItem>
+                          <SelectItem value="3">3rd Year</SelectItem>
+                          <SelectItem value="4">4th Year</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="section" className="text-right">
+                        Section
+                      </Label>
+                      <Input id="section" placeholder="e.g., A" className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="classroom" className="text-right">
+                        Classroom
+                      </Label>
+                       <Select>
+                        <SelectTrigger className="col-span-3">
+                          <SelectValue placeholder="Select a classroom" />
+                        </SelectTrigger>
+                        <SelectContent>
+                           {classrooms.map((room) => (
+                            <SelectItem key={room.id} value={room.id}>
+                              {room.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setCourseDialogOpen(false)}>Cancel</Button>
+                    <Button onClick={() => setCourseDialogOpen(false)}>Create Course</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Course</TableHead>
+                  <TableHead>Department</TableHead>
+                  <TableHead>Classroom</TableHead>
+                   <TableHead>IP Address</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {courses.map((c) => (
+                  <TableRow key={c.id}>
+                    <TableCell>
+                      <div className="font-medium">{c.name}</div>
+                      <div className="text-sm text-muted-foreground">{c.courseCode} - {c.year} Year, Section {c.section}</div>
+                    </TableCell>
+                    <TableCell>{c.department}</TableCell>
+                    <TableCell>{c.classroomName}</TableCell>
+                    <TableCell className="font-mono text-xs">{c.ipAddress}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TabsContent>
+           <TabsContent value="classrooms">
+              <div className="flex justify-end mb-4">
+                <Dialog open={isClassroomDialogOpen} onOpenChange={setClassroomDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button size="sm">
+                      <PlusCircle className="w-4 h-4 mr-2" /> Create Classroom
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[480px]">
+                    <DialogHeader>
+                      <DialogTitle>Create a New Classroom</DialogTitle>
+                      <DialogDescription>
+                        Define a physical classroom and its IP address for attendance verification.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="classroom-name" className="text-right">
+                          Name
+                        </Label>
+                        <Input id="classroom-name" placeholder="e.g., Room 301, Science Hall" className="col-span-3" />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="ip-address" className="text-right">
+                          IP Address
+                        </Label>
+                        <Input id="ip-address" placeholder="e.g., 172.16.58.100" className="col-span-3" />
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button variant="outline" onClick={() => setClassroomDialogOpen(false)}>Cancel</Button>
+                      <Button onClick={() => setClassroomDialogOpen(false)}>Create Classroom</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </div>
+               <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Classroom Name</TableHead>
+                    <TableHead>IP Address</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {classrooms.map((room) => (
+                    <TableRow key={room.id}>
+                        <TableCell className="font-medium">{room.name}</TableCell>
+                        <TableCell className="font-mono text-xs">{room.ipAddress}</TableCell>
+                    </TableRow>
+                    ))}
+                </TableBody>
+                </Table>
+          </TabsContent>
+        </Tabs>
       </CardContent>
     </Card>
   );
