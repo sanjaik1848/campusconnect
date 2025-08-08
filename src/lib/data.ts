@@ -72,16 +72,29 @@ export const meetings: Meeting[] = [
   { id: "me2", title: "Physics Club Meeting", host: "Dr. Evelyn Reed", time: "Tomorrow at 18:00", url: "https://meet.example.com/physics-club" },
 ];
 
+export type Department = {
+  id: string;
+  name: string;
+};
+
+export const departments: Department[] = [
+  { id: 'dep1', name: 'Computer Science & Engineering' },
+  { id: 'dep2', name: 'Electronics & Communication' },
+  { id: 'dep3', name: 'Mechanical Engineering' },
+  { id: 'dep4', name: 'Civil Engineering' },
+  { id: 'dep5', name: 'Information Technology' },
+];
+
 export type Class = {
   id: string;
   name: string;
-  teacher: string;
+  department: string;
   ipAddress: string;
   studentCount: number;
 };
 
 export const classes: Class[] = [
-  { id: 'c1', name: 'CS101 - Intro to Programming', teacher: 'Prof. Samuel Carter', ipAddress: '192.168.1.101', studentCount: 45 },
-  { id: 'c2', name: 'PHY203 - Classical Mechanics', teacher: 'Dr. Evelyn Reed', ipAddress: '192.168.1.102', studentCount: 30 },
-  { id: 'c3', name: 'LIT310 - Shakespeare', teacher: 'Dr. Olivia Chen', ipAddress: '192.168.1.103', studentCount: 25 },
+  { id: 'c1', name: 'CS101 - Intro to Programming', department: 'Computer Science & Engineering', ipAddress: '192.168.1.101', studentCount: 45 },
+  { id: 'c2', name: 'PHY203 - Classical Mechanics', department: 'Electronics & Communication', ipAddress: '192.168.1.102', studentCount: 30 },
+  { id: 'c3', name: 'LIT310 - Shakespeare', department: 'Information Technology', ipAddress: '192.168.1.103', studentCount: 25 },
 ];

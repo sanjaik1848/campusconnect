@@ -36,7 +36,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { classes, teachers } from "@/lib/data";
+import { classes, departments } from "@/lib/data";
 import { ClipboardList, PlusCircle, Users } from "lucide-react";
 
 export function ClassManagementWidget() {
@@ -72,17 +72,17 @@ export function ClassManagementWidget() {
                 <Input id="name" placeholder="e.g., CS101" className="col-span-3" />
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="teacher" className="text-right">
-                  Teacher
+                <Label htmlFor="department" className="text-right">
+                  Department
                 </Label>
                 <Select>
                   <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Select a teacher" />
+                    <SelectValue placeholder="Select a department" />
                   </SelectTrigger>
                   <SelectContent>
-                    {teachers.map((teacher) => (
-                      <SelectItem key={teacher.id} value={teacher.id}>
-                        {teacher.name}
+                    {departments.map((dept) => (
+                      <SelectItem key={dept.id} value={dept.id}>
+                        {dept.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -107,7 +107,7 @@ export function ClassManagementWidget() {
           <TableHeader>
             <TableRow>
               <TableHead>Class Name</TableHead>
-              <TableHead>Teacher</TableHead>
+              <TableHead>Department</TableHead>
               <TableHead>IP Address</TableHead>
               <TableHead className="text-center">Students</TableHead>
             </TableRow>
@@ -116,7 +116,7 @@ export function ClassManagementWidget() {
             {classes.map((c) => (
               <TableRow key={c.id}>
                 <TableCell className="font-medium">{c.name}</TableCell>
-                <TableCell>{c.teacher}</TableCell>
+                <TableCell>{c.department}</TableCell>
                 <TableCell className="font-mono text-xs">{c.ipAddress}</TableCell>
                 <TableCell className="text-center">{c.studentCount}</TableCell>
               </TableRow>
