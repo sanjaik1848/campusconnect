@@ -100,3 +100,16 @@ export const classes: Class[] = [
   { id: 'c2', name: 'PHY203 - Classical Mechanics', department: 'Electronics & Communication', year: 1, section: 'B', ipAddress: '192.168.1.102' },
   { id: 'c3', name: 'LIT310 - Shakespeare', department: 'Information Technology', year: 3, section: 'A', ipAddress: '192.168.1.103' },
 ];
+
+export const studentDetails = {
+  name: "Alex Johnson",
+  department: "Computer Science & Engineering",
+  class: "2nd Year, Section A",
+  semester: "4th Semester",
+};
+
+export const attendanceSummary = {
+  percentage: 85,
+  workingDays: 90,
+  presentDays: 77,
+};

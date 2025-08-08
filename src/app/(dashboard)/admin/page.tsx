@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { ShieldCheck, UserCog, CheckCircle, XCircle } from "lucide-react";
 import { ClassManagementWidget } from "@/components/dashboard/admin/class-management-widget";
+import { SemesterCalendarWidget } from "@/components/dashboard/admin/semester-calendar-widget";
 
 const mockFullAttendanceLog = [
     { id: 'att1', student: 'Alex Johnson', class: 'CS101', time: '09:01 AM', status: 'Verified' },
@@ -25,6 +26,8 @@ export default function AdminDashboard() {
         <StaffFinderWidget />
         <ClassManagementWidget />
       </div>
+
+      <SemesterCalendarWidget />
 
        <Card id="attendance">
         <CardHeader>
