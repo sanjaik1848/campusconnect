@@ -175,3 +175,37 @@ export const notifications: Notification[] = [
     { id: 'n1', recipientId: 't2', message: 'Appointment request from Maria Garcia for tomorrow.', timestamp: new Date(Date.now() - 3600000).toISOString(), read: false },
     { id: 'n2', recipientId: 't1', message: 'Your submitted grades for PHY203 have been approved.', timestamp: new Date(Date.now() - 86400000).toISOString(), read: true },
 ];
+
+export type Event = {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  time: string;
+  location: string;
+  createdBy: string;
+  image?: string;
+};
+
+export const events: Event[] = [
+    {
+        id: 'e1',
+        title: 'Guest Lecture on AI in Healthcare',
+        description: 'Join us for an insightful session with Dr. Evelyn Reed as she discusses the transformative role of AI in the medical field.',
+        date: '2024-06-10',
+        time: '11:00 AM',
+        location: 'Main Auditorium',
+        createdBy: 'Admin',
+        image: 'https://placehold.co/600x400.png'
+    },
+    {
+        id: 'e2',
+        title: 'Codefest 2024 - Annual Hackathon',
+        description: 'The annual 24-hour hackathon is back! Form your teams and get ready to build something amazing. Sponsored by TechCorp.',
+        date: '2024-06-15',
+        time: '09:00 AM onwards',
+        location: 'Computer Science Department Labs',
+        createdBy: 'Prof. Samuel Carter',
+        image: 'https://placehold.co/600x400.png'
+    },
+];

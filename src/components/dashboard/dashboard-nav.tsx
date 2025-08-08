@@ -22,10 +22,12 @@ import {
   Globe,
   ClipboardList,
   CalendarDays,
+  Megaphone,
 } from "lucide-react";
 
 const studentNav = [
   { href: "/student", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/events", label: "Events", icon: Megaphone },
   { href: "#staff", label: "Find Staff", icon: MapPin },
   { href: "#campus-map", label: "Campus Map", icon: Globe },
   { href: "#semester-calendar", label: "Calendar", icon: CalendarDays },
@@ -37,6 +39,7 @@ const studentNav = [
 
 const teacherNav = [
   { href: "/teacher", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/events", label: "Events", icon: Megaphone },
   { href: "#status", label: "My Status", icon: MapPin },
   { href: "#attendance-log", label: "Attendance Log", icon: ClipboardCheck },
   { href: "#semester-calendar", label: "Calendar", icon: CalendarDays },
@@ -47,6 +50,7 @@ const teacherNav = [
 
 const adminNav = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/events", label: "Events", icon: Megaphone },
   { href: "#staff", label: "All Staff", icon: Users },
   { href: "#class-management", label: "Classes", icon: ClipboardList },
   { href: "#semester-calendar", label: "Set Calendar", icon: CalendarDays },
