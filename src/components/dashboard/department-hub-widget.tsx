@@ -16,7 +16,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Building2, Send, Bot, User } from "lucide-react";
 import { studentDetails, teachers } from "@/lib/data";
 import { departmentAssistantAction } from "@/app/actions";
-import { useStreamableValue } from 'ai/rsc';
 
 type DepartmentHubWidgetProps = {
   role: "student" | "teacher";
@@ -31,7 +30,7 @@ type Message = {
 export function DepartmentHubWidget({ role }: DepartmentHubWidgetProps) {
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState('');
-    const {data: streamableValue, error} = useStreamableValue<string>();
+    const [isLoading, setIsLoading] = useState(false);
 
     const departmentName = role === 'student' 
         ? studentDetails.department 
@@ -39,22 +38,28 @@ export function DepartmentHubWidget({ role }: DepartmentHubWidgetProps) {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (input.trim() === '') return;
+        if (input.trim() === '' || isLoading) return;
 
         const newMessages: Message[] = [...messages, { id: `user-${Date.now()}`, sender: 'user', text: input }];
         setMessages(newMessages);
-
-        const {output} = await departmentAssistantAction({
-            role,
-            prompt: input,
-            departmentName: departmentName || 'Computer Science & Engineering',
-            context: ''
-        });
-
-        const botResponse = output?.response || "I'm sorry, I couldn't process that request.";
-
-        setMessages([...newMessages, { id: `bot-${Date.now()}`, sender: 'bot', text: botResponse }]);
         setInput('');
+        setIsLoading(true);
+
+        try {
+            const {response} = await departmentAssistantAction({
+                role,
+                prompt: input,
+                departmentName: departmentName || 'Computer Science & Engineering',
+            });
+
+            const botResponse = response || "I'm sorry, I couldn't process that request.";
+
+            setMessages([...newMessages, { id: `bot-${Date.now()}`, sender: 'bot', text: botResponse }]);
+        } catch (error) {
+             setMessages([...newMessages, { id: `bot-${Date.now()}`, sender: 'bot', text: "Sorry, something went wrong." }]);
+        } finally {
+            setIsLoading(false);
+        }
     }
 
   return (
@@ -87,6 +92,17 @@ export function DepartmentHubWidget({ role }: DepartmentHubWidgetProps) {
                         </div>
                     </div>
                 ))}
+                 {isLoading && (
+                    <div className="flex items-start gap-3">
+                         <Avatar className="bg-primary text-primary-foreground">
+                            <Bot className="m-2" />
+                        </Avatar>
+                         <div className="flex-1">
+                             <p className="font-semibold">AI Assistant</p>
+                             <div className="text-sm text-muted-foreground">Thinking...</div>
+                        </div>
+                    </div>
+                )}
             </div>
         </ScrollArea>
         <form onSubmit={handleSubmit} className="flex w-full items-center gap-2">
@@ -101,8 +117,9 @@ export function DepartmentHubWidget({ role }: DepartmentHubWidgetProps) {
                     handleSubmit(e);
                   }
                 }}
+                disabled={isLoading}
             />
-            <Button type="submit">
+            <Button type="submit" disabled={isLoading || input.trim() === ''}>
                 <Send className="w-4 h-4 mr-2" /> Send
             </Button>
         </form>

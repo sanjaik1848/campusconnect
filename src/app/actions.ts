@@ -1,7 +1,8 @@
+
 'use server';
 
 import { validateAttendance, ValidateAttendanceInput } from '@/ai/flows/validate-attendance';
-import { departmentAssistant, DepartmentAssistantInput } from '@/ai/flows/department-assistant-flow';
+import { departmentAssistant, DepartmentAssistantInput, DepartmentAssistantOutput } from '@/ai/flows/department-assistant-flow';
 import { headers } from 'next/headers';
 import { courses, teachers, departments, notifications, classrooms, assignments, studentDetails } from '@/lib/data';
 
@@ -86,15 +87,22 @@ export async function checkAttendanceAction(input: CheckAttendanceInput): Promis
   }
 }
 
-export async function departmentAssistantAction(input: DepartmentAssistantInput) {
+export async function departmentAssistantAction(input: Omit<DepartmentAssistantInput, 'context'>): Promise<DepartmentAssistantOutput> {
   const departmentalCourses = courses.filter(c => c.department === input.departmentName);
   const departmentalAssignments = assignments.filter(a => departmentalCourses.some(c => c.courseCode.startsWith(a.course)));
   
-  const context = `
+  const studentContext = `
     Student Name: ${studentDetails.name}
-    Courses in Department: ${JSON.stringify(departmentalCourses, null, 2)}
-    Assignments in Department: ${JSON.stringify(departmentalAssignments, null, 2)}
+    Courses in Department: ${JSON.stringify(departmentalCourses.map(c => ({ name: c.name, code: c.courseCode })), null, 2)}
+    Assignments in Department: ${JSON.stringify(departmentalAssignments.map(a => ({ title: a.title, course: a.course, dueDate: a.dueDate })), null, 2)}
   `;
 
-  return await departmentAssistant({...input, context});
+  const teacherContext = `
+    Courses in Department: ${JSON.stringify(departmentalCourses.map(c => ({ name: c.name, code: c.courseCode, year: c.year })), null, 2)}
+  `;
+
+  const context = input.role === 'student' ? studentContext : teacherContext;
+
+  const result = await departmentAssistant({...input, context});
+  return result;
 }
