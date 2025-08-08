@@ -6,6 +6,7 @@ import { VideoMeetingsWidget } from "@/components/dashboard/video-meetings-widge
 import { CampusMapWidget } from "@/components/dashboard/campus-map-widget";
 import { StudentInfoWidget } from "@/components/dashboard/student/student-info-widget";
 import { SemesterCalendarWidget } from "@/components/dashboard/admin/semester-calendar-widget";
+import { DepartmentHubWidget } from "@/components/dashboard/department-hub-widget";
 
 export default function StudentDashboard() {
   return (
@@ -19,6 +20,7 @@ export default function StudentDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
+          <DepartmentHubWidget role="student" />
           <StaffFinderWidget />
           <CampusMapWidget />
         </div>
