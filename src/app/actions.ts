@@ -1,8 +1,9 @@
 'use server';
 
 import { validateAttendance, ValidateAttendanceInput } from '@/ai/flows/validate-attendance';
+import { departmentAssistant, DepartmentAssistantInput } from '@/ai/flows/department-assistant-flow';
 import { headers } from 'next/headers';
-import { courses, teachers, departments, notifications, classrooms } from '@/lib/data';
+import { courses, teachers, departments, notifications, classrooms, assignments, studentDetails } from '@/lib/data';
 
 type CheckAttendanceInput = {
   photoDataUri: string;
@@ -83,4 +84,17 @@ export async function checkAttendanceAction(input: CheckAttendanceInput): Promis
     }
     return { isValid: false, reason: 'An unknown error occurred during validation.' };
   }
+}
+
+export async function departmentAssistantAction(input: DepartmentAssistantInput) {
+  const departmentalCourses = courses.filter(c => c.department === input.departmentName);
+  const departmentalAssignments = assignments.filter(a => departmentalCourses.some(c => c.courseCode.startsWith(a.course)));
+  
+  const context = `
+    Student Name: ${studentDetails.name}
+    Courses in Department: ${JSON.stringify(departmentalCourses, null, 2)}
+    Assignments in Department: ${JSON.stringify(departmentalAssignments, null, 2)}
+  `;
+
+  return await departmentAssistant({...input, context});
 }
