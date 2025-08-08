@@ -91,10 +91,11 @@ export type Classroom = {
   id: string;
   name: string;
   ipAddress: string;
+  geofence?: string; // Format: "latitude,longitude,radius_in_meters"
 };
 
 export const classrooms: Classroom[] = [
-    { id: 'cr1', name: 'Room 301, Science Hall', ipAddress: '172.16.58.100' },
+    { id: 'cr1', name: 'Room 301, Science Hall', ipAddress: '172.16.58.100', geofence: '10.9390,76.9360,20' },
     { id: 'cr2', name: 'Room 214, Tech Building', ipAddress: '172.16.58.101' },
     { id: 'cr3', name: 'Room 105, Library Wing', ipAddress: '172.16.58.102' },
 ];

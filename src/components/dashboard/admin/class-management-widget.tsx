@@ -50,7 +50,7 @@ export function ClassManagementWidget() {
           <CardTitle className="font-headline flex items-center gap-2">
             <ClipboardList className="w-6 h-6" /> Class & Course Management
           </CardTitle>
-          <CardDescription>Create classrooms with IP addresses, then assign them to courses.</CardDescription>
+          <CardDescription>Create classrooms with IP addresses and geofences, then assign them to courses.</CardDescription>
       </CardHeader>
       <CardContent>
          <Tabs defaultValue="courses">
@@ -189,7 +189,7 @@ export function ClassManagementWidget() {
                     <DialogHeader>
                       <DialogTitle>Create a New Classroom</DialogTitle>
                       <DialogDescription>
-                        Define a physical classroom and its IP address for attendance verification.
+                        Define a physical classroom and its network details for attendance verification.
                       </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
@@ -205,6 +205,12 @@ export function ClassManagementWidget() {
                         </Label>
                         <Input id="ip-address" placeholder="e.g., 172.16.58.100" className="col-span-3" />
                       </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="geofence" className="text-right">
+                          Geofence
+                        </Label>
+                        <Input id="geofence" placeholder="e.g., 10.939,76.936,20 (Lat,Lon,Radius M)" className="col-span-3" />
+                      </div>
                     </div>
                     <DialogFooter>
                       <Button variant="outline" onClick={() => setClassroomDialogOpen(false)}>Cancel</Button>
@@ -218,6 +224,7 @@ export function ClassManagementWidget() {
                     <TableRow>
                     <TableHead>Classroom Name</TableHead>
                     <TableHead>IP Address</TableHead>
+                    <TableHead>Geofence (Lat,Lon,Radius)</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -225,6 +232,7 @@ export function ClassManagementWidget() {
                     <TableRow key={room.id}>
                         <TableCell className="font-medium">{room.name}</TableCell>
                         <TableCell className="font-mono text-xs">{room.ipAddress}</TableCell>
+                        <TableCell className="font-mono text-xs">{room.geofence || 'Not Set'}</TableCell>
                     </TableRow>
                     ))}
                 </TableBody>
