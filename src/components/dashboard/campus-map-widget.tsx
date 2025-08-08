@@ -8,9 +8,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Globe } from "lucide-react";
-import Image from "next/image";
 
 export function CampusMapWidget() {
+  // You can get the embed link for your college from Google Maps.
+  // 1. Go to Google Maps and search for your college.
+  // 2. Click "Share", then "Embed a map".
+  // 3. Copy the src URL from the iframe code and paste it below.
+  const googleMapsEmbedUrl = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3305.733248324424!2d-118.285110684784!3d34.0224149806066!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x80c2c7e0e713503b%3A0xb21a00715926a350!2sUniversity%20of%20Southern%20California!5e0!3m2!1sen!2sus!4v1684300494954!5m2!1sen!2sus";
+
   return (
     <Card id="campus-map">
       <CardHeader>
@@ -22,15 +27,17 @@ export function CampusMapWidget() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="rounded-lg overflow-hidden border">
-          <Image
-            src="https://placehold.co/800x600/png"
-            alt="Campus Map"
-            width={800}
-            height={600}
-            className="w-full h-auto"
-            data-ai-hint="college campus map"
-          />
+        <div className="rounded-lg overflow-hidden border aspect-video">
+          <iframe
+            src={googleMapsEmbedUrl}
+            width="100%"
+            height="100%"
+            style={{ border: 0 }}
+            allowFullScreen={true}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            title="Google Map of the campus"
+          ></iframe>
         </div>
       </CardContent>
     </Card>
