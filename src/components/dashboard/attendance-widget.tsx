@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { UserCheck, Camera, MapPin, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { UserCheck, Camera, MapPin, Loader2, CheckCircle, XCircle, Wifi } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -19,12 +19,13 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { checkAttendanceAction } from "@/app/actions";
+import { checkAttendanceAction, getStudentIpAddress } from "@/app/actions";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 export function AttendanceWidget() {
   const [location, setLocation] = useState<string | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [ipAddress, setIpAddress] = useState<string | null>(null);
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [attendanceStatus, setAttendanceStatus] = useState<"pending" | "marked" | "failed">("pending");
@@ -46,7 +47,7 @@ export function AttendanceWidget() {
   }, []);
 
   useEffect(() => {
-    const getCameraPermission = async () => {
+    const getCameraAndIp = async () => {
       if (!isDialogOpen) return;
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
@@ -55,6 +56,10 @@ export function AttendanceWidget() {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
         }
+
+        const ip = await getStudentIpAddress();
+        setIpAddress(ip);
+
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
@@ -66,7 +71,7 @@ export function AttendanceWidget() {
       }
     };
 
-    getCameraPermission();
+    getCameraAndIp();
 
     // Cleanup function to stop the video stream when the dialog is closed
     return () => {
@@ -213,9 +218,19 @@ export function AttendanceWidget() {
                     </AlertDescription>
                 </Alert>
              )}
-            <div className="flex items-center gap-2 p-3 bg-secondary rounded-md">
-              <MapPin className="w-5 h-5 text-primary" />
-              <span className="text-sm text-secondary-foreground">{location || "Getting location..."}</span>
+            <div className="flex items-start gap-4 p-3 bg-secondary rounded-md">
+                <MapPin className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                <div className="flex-grow">
+                    <p className="text-sm font-medium text-secondary-foreground">Location</p>
+                    <p className="text-sm text-secondary-foreground">{location || "Getting location..."}</p>
+                </div>
+            </div>
+            <div className="flex items-start gap-4 p-3 bg-secondary rounded-md">
+                 <Wifi className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                 <div className="flex-grow">
+                     <p className="text-sm font-medium text-secondary-foreground">IP Address</p>
+                    <p className="text-sm text-secondary-foreground font-mono">{ipAddress || "Getting IP address..."}</p>
+                </div>
             </div>
           </div>
           <DialogFooter>

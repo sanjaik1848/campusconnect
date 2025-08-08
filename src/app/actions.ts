@@ -10,6 +10,11 @@ type CheckAttendanceInput = {
   classroomIpAddress: string; 
 };
 
+export async function getStudentIpAddress(): Promise<string> {
+  const requestHeaders = headers();
+  return (requestHeaders.get('x-forwarded-for') ?? '127.0.0.1').split(',')[0].trim();
+}
+
 export async function checkAttendanceAction(input: CheckAttendanceInput): Promise<{ isValid: boolean; reason: string; }> {
   const requestHeaders = headers();
   // This will get the user's IP address from the request headers. 
