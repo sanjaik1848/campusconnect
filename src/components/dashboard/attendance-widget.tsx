@@ -29,7 +29,7 @@ export function AttendanceWidget() {
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [attendanceStatus, setAttendanceStatus] = useState<"pending" | "marked" | "failed">("pending");
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean>(false);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean>(true); // Assume true initially
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
 
@@ -48,7 +48,27 @@ export function AttendanceWidget() {
 
   useEffect(() => {
     const getCameraAndIp = async () => {
+      // Only run this logic if the dialog is open
       if (!isDialogOpen) return;
+
+      // Reset states
+      setHasCameraPermission(false);
+      setIpAddress(null);
+
+      // Get IP Address first
+      try {
+        const ip = await getStudentIpAddress();
+        setIpAddress(ip);
+      } catch (error) {
+        console.error('Error fetching IP address:', error);
+        toast({
+          variant: 'destructive',
+          title: 'IP Address Error',
+          description: 'Could not retrieve your IP address.',
+        });
+      }
+
+      // Then, get Camera Permission
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
         setHasCameraPermission(true);
@@ -56,10 +76,6 @@ export function AttendanceWidget() {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
         }
-
-        const ip = await getStudentIpAddress();
-        setIpAddress(ip);
-
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
@@ -235,7 +251,7 @@ export function AttendanceWidget() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={isLoading}>Cancel</Button>
-            <Button onClick={handleConfirmAttendance} disabled={isLoading || !hasCameraPermission}>
+            <Button onClick={handleConfirmAttendance} disabled={isLoading || !hasCameraPermission || !ipAddress}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Camera className="mr-2 h-4 w-4" />}
               Confirm & Mark Present
             </Button>
