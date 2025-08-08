@@ -2,7 +2,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from 'react';
-import { notifications as mockNotifications, Notification } from '@/lib/data';
+import { notifications as mockNotifications } from '@/lib/data';
+import type { Notification } from '@/lib/data';
 
 // This is a simple hook to simulate real-time notifications.
 // In a real application, you would use a WebSocket or Server-Sent Events.
