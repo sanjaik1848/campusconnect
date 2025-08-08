@@ -24,7 +24,7 @@ export function CampusMapWidget() {
       <CardContent>
         <div className="rounded-lg overflow-hidden border">
           <Image
-            src="https://placehold.co/800x600.png"
+            src="https://placehold.co/800x600/png"
             alt="Campus Map"
             width={800}
             height={600}
