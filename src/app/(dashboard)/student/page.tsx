@@ -1,6 +1,5 @@
 import { AttendanceWidget } from "@/components/dashboard/attendance-widget";
 import { StaffFinderWidget } from "@/components/dashboard/staff-finder-widget";
-import { LearningMaterialsWidget } from "@/components/dashboard/learning-materials-widget";
 import { AppointmentsWidget } from "@/components/dashboard/appointments-widget";
 import { VideoMeetingsWidget } from "@/components/dashboard/video-meetings-widget";
 import { CampusMapWidget } from "@/components/dashboard/campus-map-widget";
@@ -31,7 +30,6 @@ export default function StudentDashboard() {
       </div>
        <SemesterCalendarWidget role="student" />
       <AppointmentsWidget role="student" />
-      <LearningMaterialsWidget role="student" />
     </div>
   );
 }

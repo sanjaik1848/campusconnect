@@ -1,12 +1,13 @@
 
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
+  CardDescription,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,9 +15,7 @@ import { materials, assignments, Assignment } from "@/lib/data";
 import { BookOpen, Download, FileText, Upload, Video, ListTodo, Paperclip, FileQuestion } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
-type LearningMaterialsWidgetProps = {
-  role: "student" | "teacher" | "admin";
-};
+type Role = "student" | "teacher" | "admin";
 
 const statusVariant: { [key in Assignment["status"]]: "outline" | "default" | "destructive" } = {
   "Not Submitted": "outline",
@@ -41,24 +40,30 @@ const MaterialIcon = ({ type }: { type: "PDF" | "Video" | "Document" }) => {
     }
 }
 
+export default function LearningPage() {
+  const pathname = usePathname();
+  // A simple way to get the role. In a real app, you'd use auth context.
+  // This is a bit of a hack since /learning isn't under /student or /teacher.
+  // We'll default to student for now, as it's the most common view.
+  // A better approach would involve session or context-based role management.
+  const [role, setRole] = React.useState<Role>('student');
 
-export function LearningMaterialsWidget({ role }: LearningMaterialsWidgetProps) {
+
   return (
-    <Card id="materials" className="w-full">
-      <CardHeader className="flex flex-row justify-between items-center">
-        <div>
-          <CardTitle className="flex items-center gap-2 font-headline">
-            <BookOpen className="w-6 h-6" /> Learning Hub
-          </CardTitle>
-          <CardDescription>
-            Access course materials and track your assignments.
-          </CardDescription>
+    <div className="space-y-6">
+        <div className="flex flex-row justify-between items-center">
+            <div>
+              <CardTitle className="flex items-center gap-2 font-headline text-3xl">
+                <BookOpen className="w-8 h-8" /> Learning Hub
+              </CardTitle>
+              <CardDescription className="text-muted-foreground mt-1">
+                Access course materials and track your assignments.
+              </CardDescription>
+            </div>
+            {role === "teacher" && (
+                <Button size="sm"><Upload className="w-4 h-4 mr-2" /> Upload New</Button>
+            )}
         </div>
-         {role === "teacher" && (
-            <Button size="sm"><Upload className="w-4 h-4 mr-2" /> Upload New</Button>
-        )}
-      </CardHeader>
-      <CardContent>
         <div className="space-y-4">
           {learningStream.map((item) => (
             <Card key={item.id} className="w-full hover:bg-secondary/50 transition-colors">
@@ -95,12 +100,16 @@ export function LearningMaterialsWidget({ role }: LearningMaterialsWidgetProps) 
                                 </a>
                             </Button>
                         )}
+                         {item.type === 'assignment' && role === 'teacher' && (
+                            <Button variant="outline" size="sm">
+                                View Submissions
+                            </Button>
+                        )}
                     </div>
                 </CardContent>
             </Card>
           ))}
         </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }
