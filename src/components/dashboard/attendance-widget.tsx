@@ -79,11 +79,7 @@ export function AttendanceWidget() {
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Access Denied',
-          description: 'Please enable camera permissions in your browser settings to use this feature.',
-        });
+        // No need to toast here as there is an alert in the UI
       }
     };
 
@@ -135,7 +131,7 @@ export function AttendanceWidget() {
       // In a real application, you would dynamically get the classroom IP 
       // for the student's current class from your database.
       // For now, we'll use a mocked value.
-      const classroomIpAddress = '192.168.1.101';
+      const classroomIpAddress = '172.16.58.100'; // Using the gateway IP from your details
 
       const result = await checkAttendanceAction({
         photoDataUri,
@@ -244,8 +240,9 @@ export function AttendanceWidget() {
             <div className="flex items-start gap-4 p-3 bg-secondary rounded-md">
                  <Wifi className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
                  <div className="flex-grow">
-                     <p className="text-sm font-medium text-secondary-foreground">IP Address</p>
+                     <p className="text-sm font-medium text-secondary-foreground">IP Address (Local)</p>
                     <p className="text-sm text-secondary-foreground font-mono">{ipAddress || "Getting IP address..."}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Due to browser security, this is a placeholder. IP verification is mocked.</p>
                 </div>
             </div>
           </div>
