@@ -27,7 +27,6 @@ import {
 
 const studentNav = [
   { href: "/student", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/events", label: "Events", icon: Megaphone },
   { href: "#staff", label: "Find Staff", icon: MapPin },
   { href: "#campus-map", label: "Campus Map", icon: Globe },
   { href: "#semester-calendar", label: "Calendar", icon: CalendarDays },
@@ -35,27 +34,28 @@ const studentNav = [
   { href: "#materials", label: "Learning", icon: BookOpen },
   { href: "#appointments", label: "Appointments", icon: Calendar },
   { href: "#meetings", label: "Meetings", icon: Video },
+  { href: "/events", label: "Events", icon: Megaphone },
 ];
 
 const teacherNav = [
   { href: "/teacher", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/events", label: "Events", icon: Megaphone },
   { href: "#status", label: "My Status", icon: MapPin },
   { href: "#attendance-log", label: "Attendance Log", icon: ClipboardCheck },
   { href: "#semester-calendar", label: "Calendar", icon: CalendarDays },
   { href: "#materials", label: "My Materials", icon: BookOpen },
   { href: "#appointments", label: "Appointments", icon: Calendar },
   { href: "#meetings", label: "My Meetings", icon: Video },
+  { href: "/events", label: "Events", icon: Megaphone },
 ];
 
 const adminNav = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/events", label: "Events", icon: Megaphone },
   { href: "#staff", label: "All Staff", icon: Users },
   { href: "#class-management", label: "Classes", icon: ClipboardList },
   { href: "#semester-calendar", label: "Set Calendar", icon: CalendarDays },
   { href: "#attendance", label: "All Attendance", icon: ShieldCheck },
   { href: "#settings", label: "System Settings", icon: Settings },
+  { href: "/events", label: "Events", icon: Megaphone },
 ];
 
 export function DashboardNav() {
