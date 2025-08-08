@@ -2,7 +2,6 @@
 "use client"
 
 import * as React from "react"
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Pie, PieChart, Cell } from "recharts"
 import {
   Card,
   CardContent,
@@ -10,13 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
-} from "@/components/ui/chart"
 import {
   Table,
   TableBody,
@@ -29,18 +21,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ShieldCheck, Building, Calendar, Users } from "lucide-react"
 
 const departmentData = [
-  { department: "CS & Eng", attendance: 92, fill: "hsl(var(--chart-1))" },
-  { department: "ECE", attendance: 88, fill: "hsl(var(--chart-2))" },
-  { department: "Mech", attendance: 85, fill: "hsl(var(--chart-3))" },
-  { department: "Civil", attendance: 82, fill: "hsl(var(--chart-4))" },
-  { department: "IT", attendance: 95, fill: "hsl(var(--chart-5))" },
+  { department: "CS & Eng", attendance: 92, students: 450 },
+  { department: "ECE", attendance: 88, students: 380 },
+  { department: "Mech", attendance: 85, students: 420 },
+  { department: "Civil", attendance: 82, students: 400 },
+  { department: "IT", attendance: 95, students: 350 },
 ]
 
 const yearData = [
-  { name: "1st Year", value: 450, fill: "hsl(var(--chart-1))" },
-  { name: "2nd Year", value: 380, fill: "hsl(var(--chart-2))" },
-  { name: "3rd Year", value: 420, fill: "hsl(var(--chart-3))" },
-  { name: "4th Year", value: 400, fill: "hsl(var(--chart-4))" },
+  { name: "1st Year", value: 450 },
+  { name: "2nd Year", value: 380 },
+  { name: "3rd Year", value: 420 },
+  { name: "4th Year", value: 400 },
 ]
 
 const classData = [
@@ -50,14 +42,6 @@ const classData = [
   { class: "MECH201", present: 52, total: 60, dept: "Mech" },
 ]
 
-const chartConfig = {
-  attendance: {
-    label: "Attendance %",
-  },
-  students: {
-    label: "Students",
-  },
-}
 
 export function AttendanceOverviewWidget() {
   return (
@@ -78,39 +62,42 @@ export function AttendanceOverviewWidget() {
             <TabsTrigger value="classes"><Users className="mr-2 h-4 w-4" /> By Class</TabsTrigger>
           </TabsList>
           <TabsContent value="departments" className="pt-4">
-             <ChartContainer config={chartConfig} className="min-h-[150px] w-full">
-                <BarChart data={departmentData} accessibilityLayer>
-                  <CartesianGrid vertical={false} />
-                  <XAxis
-                    dataKey="department"
-                    tickLine={false}
-                    tickMargin={10}
-                    axisLine={false}
-                  />
-                  <YAxis tickLine={false} axisLine={false} />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="attendance" radius={8} />
-                </BarChart>
-              </ChartContainer>
+             <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Department</TableHead>
+                    <TableHead>Students Present</TableHead>
+                    <TableHead className="text-right">Attendance %</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {departmentData.map((dept) => (
+                        <TableRow key={dept.department}>
+                            <TableCell className="font-medium">{dept.department}</TableCell>
+                            <TableCell>{dept.students}</TableCell>
+                            <TableCell className="text-right font-semibold">{dept.attendance}%</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
           </TabsContent>
           <TabsContent value="years" className="pt-4">
-             <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[300px]">
-              <PieChart>
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent hideLabel />}
-                />
-                <Pie data={yearData} dataKey="value" nameKey="name" innerRadius={60}>
-                    {yearData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.fill} />
+             <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Year</TableHead>
+                    <TableHead className="text-right">Students Present</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {yearData.map((year) => (
+                        <TableRow key={year.name}>
+                            <TableCell className="font-medium">{year.name}</TableCell>
+                            <TableCell className="text-right">{year.value}</TableCell>
+                        </TableRow>
                     ))}
-                </Pie>
-                 <ChartLegend
-                    content={<ChartLegendContent nameKey="name" className="text-black" />}
-                    className="-translate-y-[2rem] flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
-                />
-              </PieChart>
-            </ChartContainer>
+                </TableBody>
+            </Table>
           </TabsContent>
           <TabsContent value="classes" className="pt-4">
              <Table>
@@ -120,7 +107,7 @@ export function AttendanceOverviewWidget() {
                     <TableHead>Department</TableHead>
                     <TableHead>Present</TableHead>
                     <TableHead>Total Students</TableHead>
-                    <TableHead>Percentage</TableHead>
+                    <TableHead className="text-right">Percentage</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -132,7 +119,7 @@ export function AttendanceOverviewWidget() {
                                 <TableCell>{c.dept}</TableCell>
                                 <TableCell>{c.present}</TableCell>
                                 <TableCell>{c.total}</TableCell>
-                                <TableCell>
+                                <TableCell className="text-right">
                                     <span className={`font-semibold ${parseFloat(percentage) < 85 ? 'text-destructive' : 'text-green-600'}`}>
                                         {percentage}%
                                     </span>
