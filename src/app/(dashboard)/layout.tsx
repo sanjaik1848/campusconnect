@@ -1,3 +1,6 @@
+
+"use client";
+
 import {
   SidebarProvider,
   Sidebar,
@@ -5,19 +8,21 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarTrigger,
-  SidebarInset,
 } from "@/components/ui/sidebar";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { UserNav } from "@/components/dashboard/user-nav";
 import { CampusConnectLogo } from "@/components/icons/campus-connect-logo";
 import { Separator } from "@/components/ui/separator";
 import { NotificationBell } from "@/components/dashboard/notification-bell";
+import { useNotifications } from "@/hooks/use-notifications";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  useNotifications();
+
   return (
     <SidebarProvider>
       <Sidebar>
