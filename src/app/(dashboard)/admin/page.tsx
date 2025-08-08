@@ -6,6 +6,7 @@ import { ShieldCheck, UserCog, CheckCircle, XCircle } from "lucide-react";
 import { ClassManagementWidget } from "@/components/dashboard/admin/class-management-widget";
 import { SemesterCalendarWidget } from "@/components/dashboard/admin/semester-calendar-widget";
 import { NotificationsWidget } from "@/components/dashboard/notifications-widget";
+import { CircularWidget } from "@/components/dashboard/admin/circular-widget";
 
 const mockFullAttendanceLog = [
     { id: 'att1', student: 'Alex Johnson', class: 'CS101', time: '09:01 AM', status: 'Verified' },
@@ -28,6 +29,7 @@ export default function AdminDashboard() {
         <ClassManagementWidget />
       </div>
 
+      <CircularWidget />
       <NotificationsWidget role="admin" />
       <SemesterCalendarWidget role="admin" />
 
