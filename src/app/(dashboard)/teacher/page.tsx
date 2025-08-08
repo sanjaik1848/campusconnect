@@ -3,6 +3,7 @@ import { AttendanceLogWidget } from "@/components/dashboard/teacher/attendance-l
 import { LearningMaterialsWidget } from "@/components/dashboard/learning-materials-widget";
 import { AppointmentsWidget } from "@/components/dashboard/appointments-widget";
 import { VideoMeetingsWidget } from "@/components/dashboard/video-meetings-widget";
+import { SemesterCalendarWidget } from "@/components/dashboard/admin/semester-calendar-widget";
 
 export default function TeacherDashboard() {
   return (
@@ -21,6 +22,8 @@ export default function TeacherDashboard() {
           <AttendanceLogWidget />
         </div>
       </div>
+      
+      <SemesterCalendarWidget role="teacher" />
       
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <LearningMaterialsWidget role="teacher" />

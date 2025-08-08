@@ -27,7 +27,7 @@ export default function AdminDashboard() {
         <ClassManagementWidget />
       </div>
 
-      <SemesterCalendarWidget />
+      <SemesterCalendarWidget role="admin" />
 
        <Card id="attendance">
         <CardHeader>

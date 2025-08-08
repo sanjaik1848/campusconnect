@@ -5,7 +5,7 @@ import { AppointmentsWidget } from "@/components/dashboard/appointments-widget";
 import { VideoMeetingsWidget } from "@/components/dashboard/video-meetings-widget";
 import { CampusMapWidget } from "@/components/dashboard/campus-map-widget";
 import { StudentInfoWidget } from "@/components/dashboard/student/student-info-widget";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SemesterCalendarWidget } from "@/components/dashboard/admin/semester-calendar-widget";
 
 export default function StudentDashboard() {
   return (
@@ -21,14 +21,15 @@ export default function StudentDashboard() {
         <div className="lg:col-span-2 space-y-6">
           <StaffFinderWidget />
           <CampusMapWidget />
-          <LearningMaterialsWidget role="student" />
         </div>
         <div className="lg:col-span-1 space-y-6">
           <AttendanceWidget />
           <VideoMeetingsWidget role="student" />
         </div>
       </div>
+       <SemesterCalendarWidget role="student" />
       <AppointmentsWidget role="student" />
+      <LearningMaterialsWidget role="student" />
     </div>
   );
 }

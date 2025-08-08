@@ -24,8 +24,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CalendarDays, Dot } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import type { DateRange } from "react-day-picker";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 type EventType = "working" | "holiday" | "exam";
 
@@ -34,7 +36,11 @@ type CalendarEvent = {
   type: EventType;
 };
 
-export function SemesterCalendarWidget() {
+type SemesterCalendarWidgetProps = {
+    role: 'admin' | 'student' | 'teacher';
+}
+
+export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const [date, setDate] = useState<DateRange | undefined>({
     from: new Date(),
     to: addDays(new Date(), 7),
@@ -90,80 +96,85 @@ export function SemesterCalendarWidget() {
           <CalendarDays className="w-6 h-6" /> Semester Calendar
         </CardTitle>
         <CardDescription>
-          Define working days, holidays, and exam periods for the current semester.
+          {role === 'admin' ? 'Define working days, holidays, and exam periods for the current semester.' : 'View the academic calendar for the current semester.'}
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="md:col-span-1 space-y-4">
-          <h3 className="font-semibold">Calendar Controls</h3>
-          <div>
-            <Label htmlFor="date-range" className="text-sm font-medium">Select Date Range</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  id="date-range"
-                  variant={"outline"}
-                  className="w-full justify-start text-left font-normal mt-1"
-                >
-                  {date?.from ? (
-                    date.to ? (
-                      <>
-                        {format(date.from, "LLL dd, y")} -{" "}
-                        {format(date.to, "LLL dd, y")}
-                      </>
+      <CardContent className={cn("grid grid-cols-1 gap-6", role === 'admin' && "md:grid-cols-3")}>
+        {role === 'admin' && (
+          <div className="md:col-span-1 space-y-4">
+            <h3 className="font-semibold">Calendar Controls</h3>
+            <div>
+              <Label htmlFor="date-range" className="text-sm font-medium">Select Date Range</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    id="date-range"
+                    variant={"outline"}
+                    className="w-full justify-start text-left font-normal mt-1"
+                  >
+                    {date?.from ? (
+                      date.to ? (
+                        <>
+                          {format(date.from, "LLL dd, y")} -{" "}
+                          {format(date.to, "LLL dd, y")}
+                        </>
+                      ) : (
+                        format(date.from, "LLL dd, y")
+                      )
                     ) : (
-                      format(date.from, "LLL dd, y")
-                    )
-                  ) : (
-                    <span>Pick a date range</span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  initialFocus
-                  mode="range"
-                  defaultMonth={date?.from}
-                  selected={date}
-                  onSelect={setDate}
-                  numberOfMonths={1}
-                />
-              </PopoverContent>
-            </Popover>
-          </div>
+                      <span>Pick a date range</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    initialFocus
+                    mode="range"
+                    defaultMonth={date?.from}
+                    selected={date}
+                    onSelect={setDate}
+                    numberOfMonths={1}
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
 
-          <div>
-             <Label htmlFor="event-type" className="text-sm font-medium">Event Type</Label>
-            <Select value={eventType} onValueChange={(v) => setEventType(v as EventType)}>
-              <SelectTrigger id="event-type" className="mt-1">
-                <SelectValue placeholder="Select event type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="working">Working Day</SelectItem>
-                <SelectItem value="holiday">Holiday</SelectItem>
-                <SelectItem value="exam">Exam Day</SelectItem>
-              </SelectContent>
-            </Select>
+            <div>
+              <Label htmlFor="event-type" className="text-sm font-medium">Event Type</Label>
+              <Select value={eventType} onValueChange={(v) => setEventType(v as EventType)}>
+                <SelectTrigger id="event-type" className="mt-1">
+                  <SelectValue placeholder="Select event type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="working">Working Day</SelectItem>
+                  <SelectItem value="holiday">Holiday</SelectItem>
+                  <SelectItem value="exam">Exam Day</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <Button onClick={handleApply} className="w-full">Apply to Calendar</Button>
           </div>
-          
-          <Button onClick={handleApply} className="w-full">Apply to Calendar</Button>
-          
-          <div className="space-y-2 pt-4">
-             <h4 className="font-semibold">Legend</h4>
-             <div className="flex items-center text-sm gap-2"><div className="w-4 h-4 rounded-full" style={modifiersStyles.working} /> Working Day</div>
-             <div className="flex items-center text-sm gap-2"><div className="w-4 h-4 rounded-full" style={modifiersStyles.holiday} /> Holiday</div>
-             <div className="flex items-center text-sm gap-2"><div className="w-4 h-4 rounded-full" style={modifiersStyles.exam} /> Exam Day</div>
-          </div>
-        </div>
-        <div className="md:col-span-2">
-          <Calendar
+        )}
+
+        <div className={cn(role === 'admin' ? 'md:col-span-2' : 'col-span-1')}>
+           <Calendar
             mode="multiple"
             selected={events.map(e => e.date)}
             modifiers={modifiers}
             modifiersStyles={modifiersStyles}
             className="rounded-md border"
-            numberOfMonths={2}
+            numberOfMonths={role === 'admin' ? 2 : 3}
           />
+        </div>
+
+        <div className={cn("space-y-2", role === 'admin' && "md:col-span-3")}>
+            <h4 className="font-semibold">Legend</h4>
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+                <div className="flex items-center text-sm gap-2"><div className="w-4 h-4 rounded-full" style={modifiersStyles.working} /> Working Day</div>
+                <div className="flex items-center text-sm gap-2"><div className="w-4 h-4 rounded-full" style={modifiersStyles.holiday} /> Holiday</div>
+                <div className="flex items-center text-sm gap-2"><div className="w-4 h-4 rounded-full" style={modifiersStyles.exam} /> Exam Day</div>
+            </div>
         </div>
       </CardContent>
     </Card>
