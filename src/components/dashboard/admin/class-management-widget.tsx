@@ -37,7 +37,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { classes, departments } from "@/lib/data";
-import { ClipboardList, PlusCircle, Users } from "lucide-react";
+import { ClipboardList, PlusCircle } from "lucide-react";
 
 export function ClassManagementWidget() {
   const [isDialogOpen, setDialogOpen] = useState(false);
@@ -57,7 +57,7 @@ export function ClassManagementWidget() {
               <PlusCircle className="w-4 h-4 mr-2" /> Create Class
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="sm:max-w-[480px]">
             <DialogHeader>
               <DialogTitle>Create a New Class</DialogTitle>
               <DialogDescription>
@@ -89,6 +89,28 @@ export function ClassManagementWidget() {
                 </Select>
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="year" className="text-right">
+                  Year
+                </Label>
+                 <Select>
+                  <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Select a year" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1">1st Year</SelectItem>
+                    <SelectItem value="2">2nd Year</SelectItem>
+                    <SelectItem value="3">3rd Year</SelectItem>
+                    <SelectItem value="4">4th Year</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+               <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="section" className="text-right">
+                  Section
+                </Label>
+                <Input id="section" placeholder="e.g., A" className="col-span-3" />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="ip-address" className="text-right">
                   Classroom IP
                 </Label>
@@ -108,8 +130,9 @@ export function ClassManagementWidget() {
             <TableRow>
               <TableHead>Class Name</TableHead>
               <TableHead>Department</TableHead>
+              <TableHead>Year</TableHead>
+              <TableHead>Section</TableHead>
               <TableHead>IP Address</TableHead>
-              <TableHead className="text-center">Students</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -117,8 +140,9 @@ export function ClassManagementWidget() {
               <TableRow key={c.id}>
                 <TableCell className="font-medium">{c.name}</TableCell>
                 <TableCell>{c.department}</TableCell>
+                <TableCell className="text-center">{c.year}</TableCell>
+                <TableCell className="text-center">{c.section}</TableCell>
                 <TableCell className="font-mono text-xs">{c.ipAddress}</TableCell>
-                <TableCell className="text-center">{c.studentCount}</TableCell>
               </TableRow>
             ))}
           </TableBody>

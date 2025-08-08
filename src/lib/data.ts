@@ -1,3 +1,4 @@
+
 export type Teacher = {
   id: string;
   name: string;
@@ -89,12 +90,13 @@ export type Class = {
   id: string;
   name: string;
   department: string;
+  year: number;
+  section: string;
   ipAddress: string;
-  studentCount: number;
 };
 
 export const classes: Class[] = [
-  { id: 'c1', name: 'CS101 - Intro to Programming', department: 'Computer Science & Engineering', ipAddress: '192.168.1.101', studentCount: 45 },
-  { id: 'c2', name: 'PHY203 - Classical Mechanics', department: 'Electronics & Communication', ipAddress: '192.168.1.102', studentCount: 30 },
-  { id: 'c3', name: 'LIT310 - Shakespeare', department: 'Information Technology', ipAddress: '192.168.1.103', studentCount: 25 },
+  { id: 'c1', name: 'CS101 - Intro to Programming', department: 'Computer Science & Engineering', year: 2, section: 'A', ipAddress: '192.168.1.101' },
+  { id: 'c2', name: 'PHY203 - Classical Mechanics', department: 'Electronics & Communication', year: 1, section: 'B', ipAddress: '192.168.1.102' },
+  { id: 'c3', name: 'LIT310 - Shakespeare', department: 'Information Technology', year: 3, section: 'A', ipAddress: '192.168.1.103' },
 ];
