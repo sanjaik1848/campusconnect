@@ -29,7 +29,7 @@ export function AttendanceWidget() {
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [attendanceStatus, setAttendanceStatus] = useState<"pending" | "marked" | "failed">("pending");
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean>(true); // Assume true initially
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean>(true);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
 
@@ -47,30 +47,37 @@ export function AttendanceWidget() {
   }, []);
 
   useEffect(() => {
-    const getCameraAndIp = async () => {
-      // Only run this logic if the dialog is open
-      if (!isDialogOpen) return;
-
-      // Reset states
-      setHasCameraPermission(false);
-      setIpAddress(null);
-
-      // Get IP Address first
-      try {
-        const ip = await getStudentIpAddress();
-        setIpAddress(ip);
-      } catch (error) {
-        console.error('Error fetching IP address:', error);
-        toast({
-          variant: 'destructive',
-          title: 'IP Address Error',
-          description: 'Could not retrieve your IP address.',
-        });
+    const getIp = async () => {
+      if (isDialogOpen) {
+        try {
+          const ip = await getStudentIpAddress();
+          setIpAddress(ip);
+        } catch (error) {
+          console.error('Error fetching IP address:', error);
+          toast({
+            variant: 'destructive',
+            title: 'IP Address Error',
+            description: 'Could not retrieve your IP address.',
+          });
+        }
       }
+    };
+    getIp();
+  }, [isDialogOpen, toast]);
 
-      // Then, get Camera Permission
+  useEffect(() => {
+    if (!isDialogOpen) {
+      // Stop video stream when dialog closes
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+      }
+      return;
+    };
+
+    const getCameraPermission = async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        const stream = await navigator.mediaDevices.getUserMedia({video: true});
         setHasCameraPermission(true);
 
         if (videoRef.current) {
@@ -79,13 +86,25 @@ export function AttendanceWidget() {
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
-        // No need to toast here as there is an alert in the UI
+        if (error instanceof Error && error.name === "NotFoundError") {
+            toast({
+              variant: 'destructive',
+              title: 'Camera Not Found',
+              description: 'No camera was found on your device. Please connect a camera and try again.',
+            });
+        } else {
+             toast({
+              variant: 'destructive',
+              title: 'Camera Access Denied',
+              description: 'Please enable camera permissions in your browser settings to use this app.',
+            });
+        }
       }
     };
 
-    getCameraAndIp();
+    getCameraPermission();
 
-    // Cleanup function to stop the video stream when the dialog is closed
+    // Cleanup function
     return () => {
       if (videoRef.current && videoRef.current.srcObject) {
         const stream = videoRef.current.srcObject as MediaStream;
@@ -93,6 +112,7 @@ export function AttendanceWidget() {
       }
     };
   }, [isDialogOpen, toast]);
+
 
   const handleMarkAttendance = () => {
     if (location || !locationError) {
@@ -128,10 +148,7 @@ export function AttendanceWidget() {
         throw new Error("Could not capture frame from video.");
       }
       
-      // In a real application, you would dynamically get the classroom IP 
-      // for the student's current class from your database.
-      // For now, we'll use a mocked value.
-      const classroomIpAddress = '172.16.58.100'; // Using the gateway IP from your details
+      const classroomIpAddress = '172.16.58.100';
 
       const result = await checkAttendanceAction({
         photoDataUri,
@@ -226,7 +243,7 @@ export function AttendanceWidget() {
                 <Alert variant="destructive">
                     <AlertTitle>Camera Access Required</AlertTitle>
                     <AlertDescription>
-                        Please allow camera access to use this feature.
+                        Please allow camera access to use this feature. Check your browser settings.
                     </AlertDescription>
                 </Alert>
              )}
