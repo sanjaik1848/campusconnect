@@ -110,10 +110,16 @@ export function AttendanceWidget() {
       if (!photoDataUri) {
         throw new Error("Could not capture frame from video.");
       }
+      
+      // In a real application, you would dynamically get the classroom IP 
+      // for the student's current class from your database.
+      // For now, we'll use a mocked value.
+      const classroomIpAddress = '192.168.1.101';
 
       const result = await checkAttendanceAction({
         photoDataUri,
         locationData: location || "Location not available",
+        classroomIpAddress,
       });
 
       if (result.isValid) {

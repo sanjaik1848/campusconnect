@@ -3,7 +3,7 @@
 'use server';
 
 /**
- * @fileOverview Validates student attendance by analyzing eye movement in a photo.
+ * @fileOverview Validates student attendance by analyzing eye movement in a photo and verifying IP address.
  *
  * - validateAttendance - A function that handles the attendance validation process.
  * - ValidateAttendanceInput - The input type for the validateAttendance function.
@@ -20,11 +20,13 @@ const ValidateAttendanceInputSchema = z.object({
       "A photo of the student, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
   locationData: z.string().describe('The GPS location data of the student.'),
+  studentIpAddress: z.string().describe("The student's current IP address."),
+  classroomIpAddress: z.string().describe("The classroom's expected IP address."),
 });
 export type ValidateAttendanceInput = z.infer<typeof ValidateAttendanceInputSchema>;
 
 const ValidateAttendanceOutputSchema = z.object({
-  isValid: z.boolean().describe('Whether the attendance is valid or not based on eye movement and location.'),
+  isValid: z.boolean().describe('Whether the attendance is valid or not based on eye movement, location, and IP address.'),
   reason: z.string().describe('The reason for the validation result.'),
 });
 export type ValidateAttendanceOutput = z.infer<typeof ValidateAttendanceOutputSchema>;
@@ -37,15 +39,18 @@ const prompt = ai.definePrompt({
   name: 'validateAttendancePrompt',
   input: {schema: ValidateAttendanceInputSchema},
   output: {schema: ValidateAttendanceOutputSchema},
-  prompt: `You are an AI assistant that validates student attendance based on a photo and location data.
+  prompt: `You are an AI assistant that validates student attendance based on a photo, location data, and IP address.
 
-  Analyze the student's photo (using the media tag) to determine if their eye movement suggests they are actively present and not cheating (e.g., looking away, eyes closed).
-  Also, check the location data to ensure the student is within the designated classroom area.
+  1.  **Analyze the student's photo**: Determine if their eye movement suggests they are actively present and not cheating (e.g., looking away, eyes closed).
+  2.  **Verify the IP Address**: Compare the student's IP address with the classroom's expected IP address. They must match exactly.
+  3.  **Check Location**: Ensure the student is within the designated classroom area based on GPS data.
 
-  Based on your analysis, determine if the attendance is valid.
+  Based on your analysis of all three points (Photo, IP Address, and Location), determine if the attendance is valid. The IP address check is the most critical factor. If the IPs do not match, the attendance is invalid, regardless of other factors.
 
-  Photo: {{media url=photoDataUri}}
-  Location Data: {{locationData}}
+  - Photo: {{media url=photoDataUri}}
+  - Location Data: {{locationData}}
+  - Student's IP Address: {{studentIpAddress}}
+  - Classroom's IP Address: {{classroomIpAddress}}
   `,
 });
 
