@@ -20,7 +20,7 @@ const ValidateAttendanceInputSchema = z.object({
       "A photo of the student, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
   locationData: z.string().describe('The GPS location data of the student.'),
-  studentIpAddress: z.string().describe("The student's current local IP address."),
+  studentIpAddress: z.string().describe("The student's current local IP address (this may be a mocked value)."),
   classroomIpAddress: z.string().describe("The classroom's expected local IP address (or Gateway IP)."),
 });
 export type ValidateAttendanceInput = z.infer<typeof ValidateAttendanceInputSchema>;
@@ -41,11 +41,11 @@ const prompt = ai.definePrompt({
   output: {schema: ValidateAttendanceOutputSchema},
   prompt: `You are an AI assistant that validates student attendance based on a photo, location data, and IP address.
 
-  1.  **Analyze the student's photo**: Determine if their eye movement suggests they are actively present and looking at the camera, not just a static photo.
-  2.  **Verify the IP Address**: Compare the student's IP address with the classroom's expected IP address. They must be on the same subnet. For example, if the classroom IP is '172.16.58.100', a valid student IP would be '172.16.58.189'. An IP like '192.168.1.5' would be invalid.
+  1.  **Analyze the student's photo**: Determine if their eye movement suggests they are actively present and looking at the camera, not just a static photo. This is the most important factor.
+  2.  **Verify the IP Address**: Compare the student's IP address with the classroom's expected IP address. They should ideally be on the same subnet. For example, if the classroom IP is '172.16.58.100', a valid student IP would be '172.16.58.189'. An IP like '192.168.1.5' would be invalid. NOTE: The student's IP may be a mocked value due to browser limitations, so treat this as a secondary check if the photo and location are good.
   3.  **Check Location**: Ensure the student is within the designated classroom area based on GPS data.
 
-  Based on your analysis of all three points (Photo, IP Address, and Location), determine if the attendance is valid. The IP address check is a very important factor. If the IPs are not on the same local network, the attendance is likely invalid.
+  Based on your analysis of all three points (Photo, IP Address, and Location), determine if the attendance is valid. If the photo analysis fails, the attendance is invalid regardless of other factors.
 
   - Photo: {{media url=photoDataUri}}
   - Location Data: {{locationData}}
