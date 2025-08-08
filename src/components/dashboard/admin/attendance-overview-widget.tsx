@@ -78,7 +78,7 @@ export function AttendanceOverviewWidget() {
             <TabsTrigger value="classes"><Users className="mr-2 h-4 w-4" /> By Class</TabsTrigger>
           </TabsList>
           <TabsContent value="departments" className="pt-4">
-             <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
+             <ChartContainer config={chartConfig} className="min-h-[150px] w-full">
                 <BarChart data={departmentData} accessibilityLayer>
                   <CartesianGrid vertical={false} />
                   <XAxis
@@ -106,7 +106,7 @@ export function AttendanceOverviewWidget() {
                     ))}
                 </Pie>
                  <ChartLegend
-                    content={<ChartLegendContent nameKey="name" />}
+                    content={<ChartLegendContent nameKey="name" className="text-black" />}
                     className="-translate-y-[2rem] flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
                 />
               </PieChart>
