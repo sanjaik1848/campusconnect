@@ -11,6 +11,7 @@ import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { UserNav } from "@/components/dashboard/user-nav";
 import { CampusConnectLogo } from "@/components/icons/campus-connect-logo";
 import { Separator } from "@/components/ui/separator";
+import { NotificationBell } from "@/components/dashboard/notification-bell";
 
 export default function DashboardLayout({
   children,
@@ -40,6 +41,7 @@ export default function DashboardLayout({
           <div className="flex-1">
             {/* Breadcrumbs or page title could go here */}
           </div>
+          <NotificationBell />
           <UserNav />
         </header>
         <main className="flex-1 p-4 sm:px-6 sm:py-6 relative">{children}</main>

@@ -76,14 +76,15 @@ export const meetings: Meeting[] = [
 export type Department = {
   id: string;
   name: string;
+  hodId?: string; // Head of Department - Teacher ID
 };
 
 export const departments: Department[] = [
-  { id: 'dep1', name: 'Computer Science & Engineering' },
-  { id: 'dep2', name: 'Electronics & Communication' },
+  { id: 'dep1', name: 'Computer Science & Engineering', hodId: 't2' },
+  { id: 'dep2', name: 'Electronics & Communication', hodId: 't1'},
   { id: 'dep3', name: 'Mechanical Engineering' },
   { id: 'dep4', name: 'Civil Engineering' },
-  { id: 'dep5', name: 'Information Technology' },
+  { id: 'dep5', name: 'Information Technology', hodId: 't3' },
 ];
 
 export type Classroom = {
@@ -159,3 +160,17 @@ export const attendanceSummary = {
   workingDays: 90,
   presentDays: 77,
 };
+
+// Mock notifications data
+export type Notification = {
+    id: string;
+    recipientId: string; // Could be a teacherId, adminId, etc.
+    message: string;
+    timestamp: string;
+    read: boolean;
+};
+
+export const notifications: Notification[] = [
+    { id: 'n1', recipientId: 't2', message: 'Appointment request from Maria Garcia for tomorrow.', timestamp: new Date(Date.now() - 3600000).toISOString(), read: false },
+    { id: 'n2', recipientId: 't1', message: 'Your submitted grades for PHY203 have been approved.', timestamp: new Date(Date.now() - 86400000).toISOString(), read: true },
+];

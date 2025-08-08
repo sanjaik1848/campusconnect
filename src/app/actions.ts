@@ -2,11 +2,13 @@
 
 import { validateAttendance, ValidateAttendanceInput } from '@/ai/flows/validate-attendance';
 import { headers } from 'next/headers';
+import { courses, teachers, departments, notifications } from '@/lib/data';
 
 type CheckAttendanceInput = {
   photoDataUri: string;
   locationData: string;
   // In a real app, you'd fetch this from your database for the student's current class
+  classroomId: string;
   classroomIpAddress: string; 
 };
 
@@ -38,6 +40,38 @@ export async function checkAttendanceAction(input: CheckAttendanceInput): Promis
       studentIpAddress,
     };
     const result = await validateAttendance(validationInput);
+
+    if (!result.isValid) {
+      // Find the course associated with the classroom
+      const course = courses.find(c => c.classroomId === input.classroomId);
+      if (course) {
+        // Find the teacher for the course (mocked relationship)
+        // In a real app, you'd have a teacherId on the course object
+        const teacher = teachers.find(t => t.subject.includes(course.department.split(' ')[0]));
+        const department = departments.find(d => d.name === course.department);
+        
+        if (teacher) {
+           notifications.unshift({
+                id: `notif-${Date.now()}`,
+                recipientId: teacher.id,
+                message: `Attendance failed for Alex Johnson in ${course.courseCode}. Reason: ${result.reason}`,
+                timestamp: new Date().toISOString(),
+                read: false,
+            });
+        }
+        if (department?.hodId) {
+             notifications.unshift({
+                id: `notif-${Date.now() + 1}`,
+                recipientId: department.hodId,
+                message: `Attendance alert for student Alex Johnson in ${course.courseCode} (${teacher?.name}).`,
+                timestamp: new Date().toISOString(),
+                read: false,
+            });
+        }
+      }
+    }
+
+
     return result;
   } catch (error) {
     console.error('Error in checkAttendanceAction:', error);

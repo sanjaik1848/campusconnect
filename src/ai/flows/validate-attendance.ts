@@ -22,6 +22,7 @@ const ValidateAttendanceInputSchema = z.object({
   locationData: z.string().describe('The GPS location data of the student.'),
   studentIpAddress: z.string().describe("The student's current local IP address (this may be a mocked value)."),
   classroomIpAddress: z.string().describe("The classroom's expected local IP address (or Gateway IP)."),
+  classroomId: z.string().describe("The ID of the classroom the student should be in."),
 });
 export type ValidateAttendanceInput = z.infer<typeof ValidateAttendanceInputSchema>;
 

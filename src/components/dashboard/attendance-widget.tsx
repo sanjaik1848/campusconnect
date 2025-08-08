@@ -21,6 +21,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { checkAttendanceAction, getStudentIpAddress } from "@/app/actions";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { classrooms } from "@/lib/data";
 
 export function AttendanceWidget() {
   const [location, setLocation] = useState<string | null>(null);
@@ -148,12 +149,18 @@ export function AttendanceWidget() {
         throw new Error("Could not capture frame from video.");
       }
       
-      const classroomIpAddress = '172.16.58.100';
+      // In a real app, this would be determined by the student's schedule.
+      // For now, we'll mock it to be the first classroom.
+      const currentClassroom = classrooms[0];
+      if (!currentClassroom) {
+        throw new Error("No classrooms configured by the admin.");
+      }
 
       const result = await checkAttendanceAction({
         photoDataUri,
         locationData: location || "Location not available",
-        classroomIpAddress,
+        classroomId: currentClassroom.id,
+        classroomIpAddress: currentClassroom.ipAddress,
       });
 
       if (result.isValid) {
