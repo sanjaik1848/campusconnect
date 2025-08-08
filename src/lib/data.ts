@@ -71,3 +71,17 @@ export const meetings: Meeting[] = [
   { id: "me1", title: "CS101 - Live Class", host: "Prof. Samuel Carter", time: "Today at 13:00", url: "https://meet.example.com/cs101" },
   { id: "me2", title: "Physics Club Meeting", host: "Dr. Evelyn Reed", time: "Tomorrow at 18:00", url: "https://meet.example.com/physics-club" },
 ];
+
+export type Class = {
+  id: string;
+  name: string;
+  teacher: string;
+  ipAddress: string;
+  studentCount: number;
+};
+
+export const classes: Class[] = [
+  { id: 'c1', name: 'CS101 - Intro to Programming', teacher: 'Prof. Samuel Carter', ipAddress: '192.168.1.101', studentCount: 45 },
+  { id: 'c2', name: 'PHY203 - Classical Mechanics', teacher: 'Dr. Evelyn Reed', ipAddress: '192.168.1.102', studentCount: 30 },
+  { id: 'c3', name: 'LIT310 - Shakespeare', teacher: 'Dr. Olivia Chen', ipAddress: '192.168.1.103', studentCount: 25 },
+];

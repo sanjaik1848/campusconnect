@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { ShieldCheck, UserCog, CheckCircle, XCircle } from "lucide-react";
+import { ClassManagementWidget } from "@/components/dashboard/admin/class-management-widget";
 
 const mockFullAttendanceLog = [
     { id: 'att1', student: 'Alex Johnson', class: 'CS101', time: '09:01 AM', status: 'Verified' },
@@ -22,15 +23,7 @@ export default function AdminDashboard() {
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <StaffFinderWidget />
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-headline flex items-center gap-2"><UserCog className="w-6 h-6" /> User Management</CardTitle>
-            <CardDescription>A list of all users will be displayed here.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">User management interface coming soon.</p>
-          </CardContent>
-        </Card>
+        <ClassManagementWidget />
       </div>
 
        <Card id="attendance">

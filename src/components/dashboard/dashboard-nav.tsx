@@ -20,6 +20,7 @@ import {
   Settings,
   ShieldCheck,
   Globe,
+  ClipboardList,
 } from "lucide-react";
 
 const studentNav = [
@@ -44,6 +45,7 @@ const teacherNav = [
 const adminNav = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "#staff", label: "All Staff", icon: Users },
+  { href: "#class-management", label: "Classes", icon: ClipboardList },
   { href: "#attendance", label: "All Attendance", icon: ShieldCheck },
   { href: "#settings", label: "System Settings", icon: Settings },
 ];
