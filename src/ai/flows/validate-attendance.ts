@@ -23,6 +23,7 @@ const ValidateAttendanceInputSchema = z.object({
   studentIpAddress: z.string().describe("The student's current local IP address (this may be a mocked value)."),
   classroomIpAddress: z.string().describe("The classroom's expected local IP address (or Gateway IP)."),
   classroomId: z.string().describe("The ID of the classroom the student should be in."),
+  classroomGeofence: z.string().describe("The classroom's geofence data (e.g., 'Lat,Lon,RadiusMeters')."),
 });
 export type ValidateAttendanceInput = z.infer<typeof ValidateAttendanceInputSchema>;
 
@@ -40,16 +41,17 @@ const prompt = ai.definePrompt({
   name: 'validateAttendancePrompt',
   input: {schema: ValidateAttendanceInputSchema},
   output: {schema: ValidateAttendanceOutputSchema},
-  prompt: `You are an AI assistant that validates student attendance based on a photo, location data, and IP address.
+  prompt: `You are an AI assistant that validates student attendance based on a photo, location data, IP address, and classroom geofence.
 
   1.  **Analyze the student's photo**: Determine if their eye movement suggests they are actively present and looking at the camera, not just a static photo. This is the most important factor.
-  2.  **Verify the IP Address**: Compare the student's IP address with the classroom's expected IP address. They should ideally be on the same subnet. For example, if the classroom IP is '172.16.58.100', a valid student IP would be '172.16.58.189'. An IP like '192.168.1.5' would be invalid. NOTE: The student's IP may be a mocked value due to browser limitations, so treat this as a secondary check if the photo and location are good.
-  3.  **Check Location**: Ensure the student is within the designated classroom area based on GPS data.
+  2.  **Check Location & Geofence**: Compare the student's location with the classroom's geofence. The student must be within the geofence radius.
+  3.  **Verify the IP Address**: Compare the student's IP address with the classroom's expected IP address. They should ideally be on the same subnet. For example, if the classroom IP is '172.16.58.100', a valid student IP would be '172.16.58.189'. An IP like '192.168.1.5' would be invalid. NOTE: The student's IP may be a mocked value due to browser limitations, so treat this as a secondary check if the photo and location are good.
 
-  Based on your analysis of all three points (Photo, IP Address, and Location), determine if the attendance is valid. If the photo analysis fails, the attendance is invalid regardless of other factors.
+  Based on your analysis of all three points (Photo, Geofence, and IP Address), determine if the attendance is valid. If the photo analysis or geofence check fails, the attendance is invalid regardless of other factors.
 
   - Photo: {{media url=photoDataUri}}
-  - Location Data: {{locationData}}
+  - Student's Location Data: {{locationData}}
+  - Classroom's Geofence: {{classroomGeofence}}
   - Student's IP Address: {{studentIpAddress}}
   - Classroom's IP Address: {{classroomIpAddress}}
   `,

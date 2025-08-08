@@ -160,7 +160,6 @@ export function AttendanceWidget() {
         photoDataUri,
         locationData: location || "Location not available",
         classroomId: currentClassroom.id,
-        classroomIpAddress: currentClassroom.ipAddress,
       });
 
       if (result.isValid) {

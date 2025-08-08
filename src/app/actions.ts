@@ -2,14 +2,13 @@
 
 import { validateAttendance, ValidateAttendanceInput } from '@/ai/flows/validate-attendance';
 import { headers } from 'next/headers';
-import { courses, teachers, departments, notifications } from '@/lib/data';
+import { courses, teachers, departments, notifications, classrooms } from '@/lib/data';
 
 type CheckAttendanceInput = {
   photoDataUri: string;
   locationData: string;
   // In a real app, you'd fetch this from your database for the student's current class
   classroomId: string;
-  classroomIpAddress: string; 
 };
 
 export async function getStudentIpAddress(): Promise<string> {
@@ -27,17 +26,21 @@ export async function getStudentIpAddress(): Promise<string> {
 }
 
 export async function checkAttendanceAction(input: CheckAttendanceInput): Promise<{ isValid: boolean; reason: string; }> {
-  // We are fetching the IP here again, but in a real-world scenario with the browser limitation,
-  // this check would need to be re-architected.
   const studentIpAddress = await getStudentIpAddress();
-
-  console.log("Validating attendance for IP:", studentIpAddress);
-  console.log("Classroom IP:", input.classroomIpAddress);
   
   try {
+    const classroom = classrooms.find(c => c.id === input.classroomId);
+    if (!classroom) {
+        throw new Error('Classroom configuration not found for attendance check.');
+    }
+
     const validationInput: ValidateAttendanceInput = {
-      ...input,
+      photoDataUri: input.photoDataUri,
+      locationData: input.locationData,
       studentIpAddress,
+      classroomId: classroom.id,
+      classroomIpAddress: classroom.ipAddress,
+      classroomGeofence: classroom.geofence || 'not set',
     };
     const result = await validateAttendance(validationInput);
 
@@ -63,7 +66,7 @@ export async function checkAttendanceAction(input: CheckAttendanceInput): Promis
              notifications.unshift({
                 id: `notif-${Date.now() + 1}`,
                 recipientId: department.hodId,
-                message: `Attendance alert for student Alex Johnson in ${course.courseCode} (${teacher?.name}).`,
+                message: `Attendance alert for student Alex Johnson in ${course.courseCode} (${teacher?.name}). Reason: ${result.reason}`,
                 timestamp: new Date().toISOString(),
                 read: false,
             });
