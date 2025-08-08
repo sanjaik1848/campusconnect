@@ -14,7 +14,7 @@ export function CampusMapWidget() {
   // 1. Go to Google Maps and search for your college.
   // 2. Click "Share", then "Embed a map".
   // 3. Copy the src URL from the iframe code and paste it below.
-  const googleMapsEmbedUrl = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3305.733248324424!2d-118.285110684784!3d34.0224149806066!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x80c2c7e0e713503b%3A0xb21a00715926a350!2sUniversity%20of%20Southern%20California!5e0!3m2!1sen!2sus!4v1684300494954!5m2!1sen!2sus";
+  const googleMapsEmbedUrl = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3916.883901614138!2d76.9208466759556!3d10.971550289190162!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba8501b421a9769%3A0x6e522384976735f4!2sSri%20Krishna%20College%20of%20Engineering%20and%20Technology!5e0!3m2!1sen!2sin!4v1684300494954!5m2!1sen!2sin";
 
   return (
     <Card id="campus-map">
@@ -36,7 +36,7 @@ export function CampusMapWidget() {
             allowFullScreen={true}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            title="Google Map of the campus"
+            title="Google Map of Sri Krishna College of Engineering and Technology"
           ></iframe>
         </div>
       </CardContent>
