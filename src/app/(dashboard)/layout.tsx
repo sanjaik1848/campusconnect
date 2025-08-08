@@ -43,7 +43,7 @@ export default function DashboardLayout({
             </div>
             <UserNav />
           </header>
-          <main className="flex-1 p-4 sm:px-6 sm:py-6">{children}</main>
+          <main className="flex-1 p-4 sm:px-6 sm:py-6 relative">{children}</main>
         </SidebarInset>
       </div>
     </SidebarProvider>
