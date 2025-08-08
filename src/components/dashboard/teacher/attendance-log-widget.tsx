@@ -14,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { ClipboardCheck, CheckCircle, XCircle } from "lucide-react";
+import { ClipboardCheck, CheckCircle, XCircle, UserCheck, UserX } from "lucide-react";
 
 const mockAttendanceLog = [
     { id: 'att1', student: 'Alex Johnson', time: '09:01 AM', date: '2024-05-21', status: 'Verified', location: 'Classroom A' },
@@ -24,6 +24,9 @@ const mockAttendanceLog = [
 ];
 
 export function AttendanceLogWidget() {
+  const presentCount = mockAttendanceLog.filter(log => log.status === 'Verified').length;
+  const absentCount = mockAttendanceLog.filter(log => log.status === 'Absent' || log.status === 'Failed').length;
+
   return (
     <Card id="attendance-log">
       <CardHeader>
@@ -33,6 +36,22 @@ export function AttendanceLogWidget() {
         <CardDescription>Real-time attendance records for your class.</CardDescription>
       </CardHeader>
       <CardContent>
+        <div className="grid grid-cols-2 gap-4 mb-6">
+           <div className="p-4 bg-secondary rounded-lg flex items-center gap-4">
+              <UserCheck className="w-8 h-8 text-primary" />
+              <div>
+                  <p className="text-2xl font-bold">{presentCount}</p>
+                  <p className="text-sm text-muted-foreground">Present</p>
+              </div>
+           </div>
+           <div className="p-4 bg-secondary rounded-lg flex items-center gap-4">
+              <UserX className="w-8 h-8 text-destructive" />
+               <div>
+                  <p className="text-2xl font-bold">{absentCount}</p>
+                  <p className="text-sm text-muted-foreground">Absent / Failed</p>
+              </div>
+           </div>
+        </div>
         <Table>
           <TableHeader>
             <TableRow>
