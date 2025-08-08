@@ -1,0 +1,73 @@
+export type Teacher = {
+  id: string;
+  name: string;
+  avatar: string;
+  subject: string;
+  status: "In Class" | "In Office" | "Lab Duty" | "Unavailable";
+  location: string;
+};
+
+export const teachers: Teacher[] = [
+  { id: "t1", name: "Dr. Evelyn Reed", avatar: "https://placehold.co/100x100.png", subject: "Physics", status: "In Class", location: "Room 301, Science Hall" },
+  { id: "t2", name: "Prof. Samuel Carter", avatar: "https://placehold.co/100x100.png", subject: "Computer Science", status: "In Office", location: "Office 214, Tech Building" },
+  { id: "t3", name: "Dr. Olivia Chen", avatar: "https://placehold.co/100x100.png", subject: "Literature", status: "Lab Duty", location: "Writing Lab, Library" },
+  { id: "t4", name: "Mr. Ben Grant", avatar: "https://placehold.co/100x100.png", subject: "Mathematics", status: "Unavailable", location: "Off Campus" },
+];
+
+export type Material = {
+  id: string;
+  title: string;
+  type: "PDF" | "Video" | "Document";
+  uploadedBy: string;
+  uploadDate: string;
+  fileUrl: string;
+};
+
+export const materials: Material[] = [
+  { id: "m1", title: "Quantum Mechanics Intro.pdf", type: "PDF", uploadedBy: "Dr. Evelyn Reed", uploadDate: "2024-05-10", fileUrl: "#" },
+  { id: "m2", title: "Data Structures Lecture 5.mp4", type: "Video", uploadedBy: "Prof. Samuel Carter", uploadDate: "2024-05-12", fileUrl: "#" },
+  { id: "m3", title: "The Great Gatsby Analysis.docx", type: "Document", uploadedBy: "Dr. Olivia Chen", uploadDate: "2024-05-11", fileUrl: "#" },
+];
+
+export type Assignment = {
+  id: string;
+  title: string;
+  course: string;
+  dueDate: string;
+  status: "Not Submitted" | "Submitted" | "Late";
+};
+
+export const assignments: Assignment[] = [
+  { id: "a1", title: "Problem Set 3", course: "Physics", dueDate: "2024-05-20", status: "Not Submitted" },
+  { id: "a2", title: "Linked List Implementation", course: "Computer Science", dueDate: "2024-05-22", status: "Not Submitted" },
+  { id: "a3", title: "Essay on Modernism", course: "Literature", dueDate: "2024-05-18", status: "Submitted" },
+];
+
+export type Appointment = {
+  id: string;
+  studentName: string;
+  teacherName: string;
+  reason: string;
+  date: string;
+  time: string;
+  status: "Pending" | "Approved" | "Rejected";
+};
+
+export const appointments: Appointment[] = [
+  { id: "ap1", studentName: "Alex Johnson", teacherName: "Prof. Samuel Carter", reason: "Project guidance", date: "2024-05-21", time: "14:00", status: "Approved" },
+  { id: "ap2", studentName: "Maria Garcia", teacherName: "Dr. Evelyn Reed", reason: "Doubts in Chapter 4", date: "2024-05-22", time: "11:30", status: "Pending" },
+  { id: "ap3", studentName: "John Doe", teacherName: "Dr. Olivia Chen", reason: "Thesis discussion", date: "2024-05-20", time: "16:00", status: "Rejected" },
+];
+
+export type Meeting = {
+  id: string;
+  title: string;
+  host: string;
+  time: string;
+  url: string;
+};
+
+export const meetings: Meeting[] = [
+  { id: "me1", title: "CS101 - Live Class", host: "Prof. Samuel Carter", time: "Today at 13:00", url: "https://meet.example.com/cs101" },
+  { id: "me2", title: "Physics Club Meeting", host: "Dr. Evelyn Reed", time: "Tomorrow at 18:00", url: "https://meet.example.com/physics-club" },
+];

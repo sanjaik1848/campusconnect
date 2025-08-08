@@ -1,0 +1,85 @@
+"use client";
+
+import React from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import {
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+} from "@/components/ui/sidebar";
+import {
+  LayoutDashboard,
+  Users,
+  BookOpen,
+  MapPin,
+  Calendar,
+  Video,
+  ClipboardCheck,
+  UserCheck,
+  Settings,
+  ShieldCheck,
+} from "lucide-react";
+
+const studentNav = [
+  { href: "/student", label: "Dashboard", icon: LayoutDashboard },
+  { href: "#staff", label: "Find Staff", icon: MapPin },
+  { href: "#attendance", label: "Attendance", icon: UserCheck },
+  { href: "#materials", label: "Learning", icon: BookOpen },
+  { href: "#appointments", label: "Appointments", icon: Calendar },
+  { href: "#meetings", label: "Meetings", icon: Video },
+];
+
+const teacherNav = [
+  { href: "/teacher", label: "Dashboard", icon: LayoutDashboard },
+  { href: "#status", label: "My Status", icon: MapPin },
+  { href: "#attendance-log", label: "Attendance Log", icon: ClipboardCheck },
+  { href: "#materials", label: "My Materials", icon: BookOpen },
+  { href: "#appointments", label: "Appointments", icon: Calendar },
+  { href: "#meetings", label: "My Meetings", icon: Video },
+];
+
+const adminNav = [
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "#staff", label: "All Staff", icon: Users },
+  { href: "#attendance", label: "All Attendance", icon: ShieldCheck },
+  { href: "#settings", label: "System Settings", icon: Settings },
+];
+
+export function DashboardNav() {
+  const pathname = usePathname();
+  const role = pathname.split("/")[1];
+
+  let navItems;
+  switch (role) {
+    case "student":
+      navItems = studentNav;
+      break;
+    case "teacher":
+      navItems = teacherNav;
+      break;
+    case "admin":
+      navItems = adminNav;
+      break;
+    default:
+      navItems = [];
+  }
+
+  return (
+    <SidebarMenu>
+      {navItems.map((item) => (
+        <SidebarMenuItem key={item.label}>
+          <Link href={item.href} className="w-full">
+            <SidebarMenuButton
+              isActive={pathname === item.href}
+              tooltip={item.label}
+            >
+              <item.icon />
+              <span>{item.label}</span>
+            </SidebarMenuButton>
+          </Link>
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  );
+}
