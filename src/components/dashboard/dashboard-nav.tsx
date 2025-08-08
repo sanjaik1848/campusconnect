@@ -19,11 +19,13 @@ import {
   UserCheck,
   Settings,
   ShieldCheck,
+  Globe,
 } from "lucide-react";
 
 const studentNav = [
   { href: "/student", label: "Dashboard", icon: LayoutDashboard },
   { href: "#staff", label: "Find Staff", icon: MapPin },
+  { href: "#campus-map", label: "Campus Map", icon: Globe },
   { href: "#attendance", label: "Attendance", icon: UserCheck },
   { href: "#materials", label: "Learning", icon: BookOpen },
   { href: "#appointments", label: "Appointments", icon: Calendar },
