@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Card,
   CardContent,
@@ -18,9 +18,9 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { checkAttendanceAction } from "@/app/actions";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 export function AttendanceWidget() {
   const [location, setLocation] = useState<string | null>(null);
@@ -28,6 +28,8 @@ export function AttendanceWidget() {
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [attendanceStatus, setAttendanceStatus] = useState<"pending" | "marked" | "failed">("pending");
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean>(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -43,6 +45,38 @@ export function AttendanceWidget() {
     );
   }, []);
 
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      if (!isDialogOpen) return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions in your browser settings to use this feature.',
+        });
+      }
+    };
+
+    getCameraPermission();
+
+    // Cleanup function to stop the video stream when the dialog is closed
+    return () => {
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, [isDialogOpen, toast]);
+
   const handleMarkAttendance = () => {
     if (location || !locationError) {
       setDialogOpen(true);
@@ -55,22 +89,27 @@ export function AttendanceWidget() {
     }
   };
 
-  const convertUrlToDataUri = async (url: string): Promise<string> => {
-    const response = await fetch(url);
-    const blob = await response.blob();
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
+  const captureFrame = (): string => {
+    const video = videoRef.current;
+    if (!video) return "";
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return "";
+
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg");
   };
 
   const handleConfirmAttendance = async () => {
     setIsLoading(true);
     try {
-      const photoUrl = "https://placehold.co/640x480.png";
-      const photoDataUri = await convertUrlToDataUri(photoUrl);
+      const photoDataUri = captureFrame();
+      if (!photoDataUri) {
+        throw new Error("Could not capture frame from video.");
+      }
 
       const result = await checkAttendanceAction({
         photoDataUri,
@@ -94,10 +133,11 @@ export function AttendanceWidget() {
       }
     } catch (error) {
       setAttendanceStatus("failed");
+      const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred.";
       toast({
         variant: "destructive",
         title: "Error",
-        description: "An unexpected error occurred while marking attendance.",
+        description: `An unexpected error occurred while marking attendance: ${errorMessage}`,
       });
     } finally {
       setIsLoading(false);
@@ -123,7 +163,7 @@ export function AttendanceWidget() {
         )
       default:
         return (
-           <Button onClick={handleMarkAttendance} disabled={!location && !locationError} className="w-full">
+           <Button onClick={handleMarkAttendance} disabled={!location && !!locationError} className="w-full">
             <UserCheck className="mr-2 h-4 w-4" />
             Mark Today's Attendance
           </Button>
@@ -157,8 +197,16 @@ export function AttendanceWidget() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="rounded-lg overflow-hidden border">
-              <Image src="https://placehold.co/640x480.png" alt="Student photo" width={640} height={480} data-ai-hint="person face" />
+               <video ref={videoRef} className="w-full aspect-video rounded-md" autoPlay muted />
             </div>
+             { !hasCameraPermission && (
+                <Alert variant="destructive">
+                    <AlertTitle>Camera Access Required</AlertTitle>
+                    <AlertDescription>
+                        Please allow camera access to use this feature.
+                    </AlertDescription>
+                </Alert>
+             )}
             <div className="flex items-center gap-2 p-3 bg-secondary rounded-md">
               <MapPin className="w-5 h-5 text-primary" />
               <span className="text-sm text-secondary-foreground">{location || "Getting location..."}</span>
@@ -166,7 +214,7 @@ export function AttendanceWidget() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={isLoading}>Cancel</Button>
-            <Button onClick={handleConfirmAttendance} disabled={isLoading}>
+            <Button onClick={handleConfirmAttendance} disabled={isLoading || !hasCameraPermission}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Camera className="mr-2 h-4 w-4" />}
               Confirm & Mark Present
             </Button>
