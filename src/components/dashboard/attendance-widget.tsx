@@ -23,6 +23,8 @@ import { useToast } from "@/hooks/use-toast";
 import { checkAttendanceAction, getStudentIpAddress } from "@/app/actions";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { classrooms } from "@/lib/data";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 
 export function AttendanceWidget() {
   const [location, setLocation] = useState<string | null>(null);
@@ -30,7 +32,8 @@ export function AttendanceWidget() {
   const [ipAddress, setIpAddress] = useState<string | null>(null);
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [attendanceStatus, setAttendanceStatus] = useState<"pending" | "marked" | "failed">("pending");
+  const [attendanceStatus, setAttendanceStatus] = useState<"pending" | "marked" | "failed" | "absent">("pending");
+  const [attendanceChoice, setAttendanceChoice] = useState<'present' | 'absent' | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean>(true);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
@@ -117,14 +120,22 @@ export function AttendanceWidget() {
 
 
   const handleMarkAttendance = () => {
-    if (location || !locationError) {
-      setDialogOpen(true);
-    } else {
+    if (attendanceChoice === 'present') {
+      if (location || !locationError) {
+        setDialogOpen(true);
+      } else {
+         toast({
+          variant: "destructive",
+          title: "Location Error",
+          description: locationError,
+        });
+      }
+    } else if (attendanceChoice === 'absent') {
+       setAttendanceStatus('absent');
        toast({
-        variant: "destructive",
-        title: "Location Error",
-        description: locationError,
-      });
+          title: "You've been marked absent.",
+          description: "Your teachers have been notified.",
+       });
     }
   };
 
@@ -208,12 +219,32 @@ export function AttendanceWidget() {
             <span>Attendance marking failed. Please try again.</span>
           </div>
         )
+      case 'absent':
+        return (
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <XCircle className="w-5 h-5" />
+            <span>You have been marked absent for today.</span>
+          </div>
+        )
       default:
         return (
-           <Button onClick={handleMarkAttendance} disabled={!location && !!locationError} className="w-full">
-            <UserCheck className="mr-2 h-4 w-4" />
-            Mark Today's Attendance
-          </Button>
+            <div className="space-y-4">
+                 <p className="text-sm text-muted-foreground text-center">You can only mark attendance during scheduled class hours.</p>
+                <RadioGroup onValueChange={(value) => setAttendanceChoice(value as 'present' | 'absent')} className="flex gap-4 justify-center">
+                    <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="present" id="present" />
+                        <Label htmlFor="present">Present</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="absent" id="absent" />
+                        <Label htmlFor="absent">Absent</Label>
+                    </div>
+                </RadioGroup>
+                <Button onClick={handleMarkAttendance} disabled={!attendanceChoice || (!location && !!locationError)} className="w-full">
+                    <UserCheck className="mr-2 h-4 w-4" />
+                    Submit
+                </Button>
+            </div>
         )
     }
   }
