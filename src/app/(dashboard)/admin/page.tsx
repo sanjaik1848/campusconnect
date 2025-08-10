@@ -6,6 +6,7 @@ import { SemesterCalendarWidget } from "@/components/dashboard/admin/semester-ca
 import { NotificationsWidget } from "@/components/dashboard/notifications-widget";
 import { CircularWidget } from "@/components/dashboard/admin/circular-widget";
 import { AttendanceOverviewWidget } from "@/components/dashboard/admin/attendance-overview-widget";
+import { TimetableGeneratorWidget } from "@/components/dashboard/admin/timetable-generator-widget";
 
 export default function AdminDashboard() {
   return (
@@ -20,6 +21,7 @@ export default function AdminDashboard() {
         <ClassManagementWidget />
       </div>
 
+      <TimetableGeneratorWidget />
       <CircularWidget />
       <NotificationsWidget role="admin" />
       <SemesterCalendarWidget role="admin" />

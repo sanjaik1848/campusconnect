@@ -23,6 +23,7 @@ import {
   ClipboardList,
   CalendarDays,
   Megaphone,
+  CalendarClock,
 } from "lucide-react";
 
 const studentNav = [
@@ -52,6 +53,7 @@ const adminNav = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "#staff", label: "All Staff", icon: Users },
   { href: "#class-management", label: "Classes", icon: ClipboardList },
+  { href: "#timetable-generator", label: "Timetable", icon: CalendarClock },
   { href: "#semester-calendar", label: "Set Calendar", icon: CalendarDays },
   { href: "#attendance", label: "All Attendance", icon: ShieldCheck },
   { href: "#settings", label: "System Settings", icon: Settings },

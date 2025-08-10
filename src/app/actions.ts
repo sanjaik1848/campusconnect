@@ -3,6 +3,7 @@
 
 import { validateAttendance, ValidateAttendanceInput } from '@/ai/flows/validate-attendance';
 import { departmentAssistant, DepartmentAssistantInput, DepartmentAssistantOutput } from '@/ai/flows/department-assistant-flow';
+import { generateTimetable, GenerateTimetableInput, GenerateTimetableOutput } from '@/ai/flows/generate-timetable-flow';
 import { headers } from 'next/headers';
 import { courses, teachers, departments, notifications, classrooms, assignments, studentDetails } from '@/lib/data';
 
@@ -105,4 +106,9 @@ export async function departmentAssistantAction(input: Omit<DepartmentAssistantI
 
   const result = await departmentAssistant({...input, context});
   return result;
+}
+
+export async function generateTimetableAction(input: GenerateTimetableInput): Promise<GenerateTimetableOutput> {
+    const result = await generateTimetable(input);
+    return result;
 }
