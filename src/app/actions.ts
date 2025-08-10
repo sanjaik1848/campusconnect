@@ -3,7 +3,8 @@
 
 import { validateAttendance, ValidateAttendanceInput } from '@/ai/flows/validate-attendance';
 import { departmentAssistant, DepartmentAssistantInput, DepartmentAssistantOutput } from '@/ai/flows/department-assistant-flow';
-import { generateTimetable, GenerateTimetableInput, GenerateTimetableOutput } from '@/ai/flows/generate-timetable-flow';
+import { generateTimetable } from '@/ai/flows/generate-timetable-flow';
+import type { GenerateTimetableInput, GenerateTimetableOutput } from '@/ai/schemas';
 import { headers } from 'next/headers';
 import { courses, teachers, departments, notifications, classrooms, assignments, studentDetails } from '@/lib/data';
 

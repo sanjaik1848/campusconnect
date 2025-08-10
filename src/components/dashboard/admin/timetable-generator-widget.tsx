@@ -30,7 +30,7 @@ import {
 import { CalendarClock, PlusCircle, Trash2, Bot, Loader2 } from "lucide-react";
 import { teachers, courses as allCourses, classrooms } from "@/lib/data";
 import { generateTimetableAction } from '@/app/actions';
-import type { GenerateTimetableOutput } from '@/ai/flows/generate-timetable-flow';
+import type { GenerateTimetableOutput } from '@/ai/schemas';
 
 type CourseInput = {
   id: number;
