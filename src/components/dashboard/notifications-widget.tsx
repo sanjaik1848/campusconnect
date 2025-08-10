@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { notifications } from "@/lib/data";
 import { Bell, Check, Trash2 } from "lucide-react";
 import { format } from "date-fns";
+import { useState, useEffect } from "react";
 
 type NotificationsWidgetProps = {
   role: "teacher" | "admin";
@@ -32,11 +33,23 @@ const MOCK_USER_ID = {
   admin: "t2", // Let's pretend Prof. Carter is also an HOD/Admin
 };
 
+type FormattedNotification = (typeof notifications)[0] & {
+  formattedTimestamp: string;
+};
 
 export function NotificationsWidget({ role }: NotificationsWidgetProps) {
-  const userNotifications = notifications.filter(
-    (n) => n.recipientId === MOCK_USER_ID[role]
-  );
+  const [formattedNotifications, setFormattedNotifications] = useState<FormattedNotification[]>([]);
+
+  useEffect(() => {
+    // Format dates on the client to avoid hydration mismatch
+    const userNotifications = notifications
+      .filter((n) => n.recipientId === MOCK_USER_ID[role])
+      .map(n => ({
+        ...n,
+        formattedTimestamp: format(new Date(n.timestamp), "PPp")
+      }));
+    setFormattedNotifications(userNotifications);
+  }, [role]);
 
   return (
     <Card id="notifications">
@@ -54,7 +67,7 @@ export function NotificationsWidget({ role }: NotificationsWidgetProps) {
         </div>
       </CardHeader>
       <CardContent>
-        {userNotifications.length > 0 ? (
+        {formattedNotifications.length > 0 ? (
           <Table>
             <TableHeader>
               <TableRow>
@@ -64,14 +77,14 @@ export function NotificationsWidget({ role }: NotificationsWidgetProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {userNotifications.map((notif) => (
+              {formattedNotifications.map((notif) => (
                 <TableRow key={notif.id} className={!notif.read ? "bg-blue-50 dark:bg-blue-900/20" : ""}>
                   <TableCell>
                     {!notif.read && <Badge className="mr-2">New</Badge>}
                     {notif.message}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {format(new Date(notif.timestamp), "PPp")}
+                    {notif.formattedTimestamp}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex gap-2 justify-end">
@@ -101,4 +114,3 @@ export function NotificationsWidget({ role }: NotificationsWidgetProps) {
     </Card>
   );
 }
-

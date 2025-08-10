@@ -10,6 +10,7 @@ function Footer() {
   const [year, setYear] = useState(new Date().getFullYear());
 
   useEffect(() => {
+    // This hook ensures the year is only rendered on the client, preventing hydration mismatch.
     setYear(new Date().getFullYear());
   }, []);
 
@@ -25,6 +26,8 @@ export default function Home() {
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    // This ensures that child components that cause hydration issues
+    // are only rendered on the client.
     setIsClient(true);
   }, []);
 
@@ -39,10 +42,10 @@ export default function Home() {
           <CardDescription>Sign in to your account</CardDescription>
         </CardHeader>
         <CardContent>
-          {isClient ? <LoginForm /> : null}
+          {isClient && <LoginForm />}
         </CardContent>
       </Card>
-      <Footer />
+      {isClient && <Footer />}
     </main>
   );
 }
