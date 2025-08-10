@@ -15,8 +15,22 @@ export function useStaffLocation(initialTeachers: Teacher[], classrooms: Classro
       const now = new Date();
       const currentDayName = daysOfWeek[now.getDay()];
       const currentTime = now.getHours() * 60 + now.getMinutes(); // Current time in minutes from midnight
+      
+      const workingHoursStart = 8 * 60 + 35; // 8:35 AM
+      const workingHoursEnd = 16 * 60 + 15; // 4:15 PM
+
+      const isWithinWorkingHours = currentTime >= workingHoursStart && currentTime <= workingHoursEnd && currentDayName !== 'Sunday' && currentDayName !== 'Saturday';
 
       const updatedTeachers = initialTeachers.map(teacher => {
+        // If outside working hours, revert to a default/unavailable state
+        if (!isWithinWorkingHours) {
+            return {
+                ...teacher,
+                status: "Unavailable",
+                location: "Off Campus",
+            };
+        }
+
         if (!teacher.schedule) {
           return teacher;
         }
@@ -42,7 +56,7 @@ export function useStaffLocation(initialTeachers: Teacher[], classrooms: Classro
             location: classroom ? classroom.name : "Unknown Classroom",
           };
         } else {
-          // Revert to default status and location if not in a scheduled class
+          // Revert to default status and location if not in a scheduled class during working hours
           return {
             ...teacher,
             status: teacher.status === 'In Class' ? 'In Office' : teacher.status, // Avoid keeping 'In Class' status
