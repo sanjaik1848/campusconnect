@@ -21,7 +21,7 @@ export async function getStudentIpAddress(): Promise<string> {
   // local address assigned by a Wi-Fi router.
   // Therefore, this method is not reliable for verifying if a student is on a specific classroom Wi-Fi network.
   // A robust solution would require a different network architecture, which is beyond the scope of this application.
-  // We will return a placeholder value.
+  // We will return a placeholder value for demonstration.
   const ip = (requestHeaders.get('x-forwarded-for') ?? '127.0.0.1').split(',')[0].trim();
   // Returning a mocked local IP for demonstration purposes as the public IP is not useful here.
   return "172.16.58.189"; 

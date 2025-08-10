@@ -45,7 +45,7 @@ const prompt = ai.definePrompt({
 
   1.  **Analyze the student's photo**: Determine if their eye movement suggests they are actively present and looking at the camera, not just a static photo. This is the most important factor.
   2.  **Check Location & Geofence**: Compare the student's location with the classroom's geofence. The student must be within the geofence radius.
-  3.  **Verify the IP Address**: Compare the student's IP address with the classroom's expected IP address. They should ideally be on the same subnet. For example, if the classroom IP is '172.16.58.100', a valid student IP would be '172.16.58.189'. An IP like '192.168.1.5' would be invalid. NOTE: The student's IP may be a mocked value due to browser limitations, so treat this as a secondary check if the photo and location are good.
+  3.  **Verify the IP Address**: Compare the student's IP address with the classroom's expected IP address. They should ideally be on the same subnet. For example, if the classroom IP is '172.16.58.100', a valid student IP would be '172.16.58.189'. An IP like '192.168.1.5' would be invalid. NOTE: The student's IP may be a mocked value due to browser limitations, so treat this as a secondary check. Do not fail the attendance if the photo and location are good but the IP does not match.
 
   Based on your analysis of all three points (Photo, Geofence, and IP Address), determine if the attendance is valid. If the photo analysis or geofence check fails, the attendance is invalid regardless of other factors.
 

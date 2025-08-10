@@ -265,7 +265,7 @@ export function AttendanceWidget() {
                  <div className="flex-grow">
                      <p className="text-sm font-medium text-secondary-foreground">IP Address (Local)</p>
                     <p className="text-sm text-secondary-foreground font-mono">{ipAddress || "Getting IP address..."}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Due to browser security, this is a placeholder. IP verification is mocked.</p>
+                    <p className="text-xs text-muted-foreground mt-1">Due to browser security, this is a placeholder. IP verification is for demonstration only.</p>
                 </div>
             </div>
           </div>
