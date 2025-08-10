@@ -22,6 +22,12 @@ function Footer() {
 
 
 export default function Home() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-8 bg-background">
       <Card className="w-full max-w-md shadow-2xl">
@@ -33,7 +39,7 @@ export default function Home() {
           <CardDescription>Sign in to your account</CardDescription>
         </CardHeader>
         <CardContent>
-          <LoginForm />
+          {isClient ? <LoginForm /> : null}
         </CardContent>
       </Card>
       <Footer />
