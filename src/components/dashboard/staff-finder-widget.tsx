@@ -19,8 +19,8 @@ import {
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { teachers, Teacher, departments } from "@/lib/data";
-import { MapPin, UserPlus, Crown, PlusCircle } from "lucide-react";
+import { teachers as initialTeachers, Teacher, departments, classrooms } from "@/lib/data";
+import { MapPin, UserPlus, Crown } from "lucide-react";
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -40,7 +40,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useStaffLocation } from '@/hooks/use-staff-location';
 
 const statusVariant: { [key in Teacher["status"]]: "default" | "secondary" | "destructive" | "outline" } = {
   "In Class": "default",
@@ -53,6 +54,7 @@ export function StaffFinderWidget() {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith('/admin');
   const [isDialogOpen, setDialogOpen] = useState(false);
+  const teachers = useStaffLocation(initialTeachers, classrooms);
 
   const hodIds = departments.map(d => d.hodId);
 
@@ -63,7 +65,7 @@ export function StaffFinderWidget() {
           <CardTitle className="flex items-center gap-2 font-headline">
             <MapPin className="w-6 h-6" /> Find Staff
           </CardTitle>
-          <CardDescription>Real-time status of faculty on campus.</CardDescription>
+          <CardDescription>Real-time status of faculty on campus based on their schedule.</CardDescription>
         </div>
         {isAdmin && (
           <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>

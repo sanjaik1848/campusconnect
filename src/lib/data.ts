@@ -1,4 +1,11 @@
 
+export type TeacherScheduleEntry = {
+    day: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday';
+    startTime: string; // "HH:MM"
+    endTime: string; // "HH:MM"
+    classroomId: string;
+};
+
 export type Teacher = {
   id: string;
   name: string;
@@ -6,13 +13,59 @@ export type Teacher = {
   subject: string;
   status: "In Class" | "In Office" | "Lab Duty" | "Unavailable";
   location: string;
+  schedule?: TeacherScheduleEntry[];
+  defaultLocation: string;
 };
 
 export const teachers: Teacher[] = [
-  { id: "t1", name: "Dr. Evelyn Reed", avatar: "https://placehold.co/100x100.png", subject: "Physics", status: "In Class", location: "Room 301, Science Hall" },
-  { id: "t2", name: "Prof. Samuel Carter", avatar: "https://placehold.co/100x100.png", subject: "Computer Science", status: "In Office", location: "Office 214, Tech Building" },
-  { id: "t3", name: "Dr. Olivia Chen", avatar: "https://placehold.co/100x100.png", subject: "Literature", status: "Lab Duty", location: "Writing Lab, Library" },
-  { id: "t4", name: "Mr. Ben Grant", avatar: "https://placehold.co/100x100.png", subject: "Mathematics", status: "Unavailable", location: "Off Campus" },
+  { 
+    id: "t1", 
+    name: "Dr. Evelyn Reed", 
+    avatar: "https://placehold.co/100x100.png", 
+    subject: "Physics", 
+    status: "In Office", 
+    location: "Office 101, Science Hall",
+    defaultLocation: "Office 101, Science Hall",
+    schedule: [
+        { day: 'Monday', startTime: '10:00', endTime: '11:00', classroomId: 'cr1' },
+        { day: 'Wednesday', startTime: '14:00', endTime: '15:00', classroomId: 'cr1' },
+    ]
+  },
+  { 
+    id: "t2", 
+    name: "Prof. Samuel Carter", 
+    avatar: "https://placehold.co/100x100.png", 
+    subject: "Computer Science", 
+    status: "In Office", 
+    location: "Office 214, Tech Building", 
+    defaultLocation: "Office 214, Tech Building",
+    schedule: [
+        { day: 'Monday', startTime: '11:00', endTime: '12:00', classroomId: 'cr2' },
+        { day: 'Tuesday', startTime: '09:00', endTime: '10:00', classroomId: 'cr2' },
+        { day: 'Thursday', startTime: '13:00', endTime: '14:00', classroomId: 'cr2' },
+    ]
+  },
+  { 
+    id: "t3", 
+    name: "Dr. Olivia Chen", 
+    avatar: "https://placehold.co/100x100.png", 
+    subject: "Literature", 
+    status: "Lab Duty", 
+    location: "Writing Lab, Library",
+    defaultLocation: "Writing Lab, Library",
+    schedule: [
+       { day: 'Friday', startTime: '10:00', endTime: '11:30', classroomId: 'cr3' },
+    ]
+  },
+  { 
+    id: "t4", 
+    name: "Mr. Ben Grant", 
+    avatar: "https://placehold.co/100x100.png", 
+    subject: "Mathematics", 
+    status: "Unavailable", 
+    location: "Off Campus",
+    defaultLocation: "Off Campus"
+  },
 ];
 
 export type Material = {
