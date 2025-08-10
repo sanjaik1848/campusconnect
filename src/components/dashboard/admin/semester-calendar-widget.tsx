@@ -2,7 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import { addDays, format } from "date-fns";
 import {
   Card,
   CardContent,
@@ -12,21 +11,8 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { CalendarDays } from "lucide-react";
-import type { DateRange } from "react-day-picker";
-import { Label } from "@/components/ui/label";
+import { CalendarDays, Check, Edit, Book, Briefcase, X } from "lucide-react";
+import type { DayClickEventHandler } from "react-day-picker";
 import { cn } from "@/lib/utils";
 
 type EventType = "working" | "holiday" | "exam";
@@ -41,28 +27,31 @@ type SemesterCalendarWidgetProps = {
 }
 
 export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
-  const [date, setDate] = useState<DateRange | undefined>({
-    from: new Date(),
-    to: addDays(new Date(), 7),
-  });
-  const [eventType, setEventType] = useState<EventType>("working");
   const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [selectedEventType, setSelectedEventType] = useState<EventType | null>('working');
 
-  const handleApply = () => {
-    if (!date?.from || !date?.to) return;
-    const newEvents: CalendarEvent[] = [];
-    let currentDate = new Date(date.from);
-    while (currentDate <= date.to) {
-      newEvents.push({ date: new Date(currentDate), type: eventType });
-      currentDate.setDate(currentDate.getDate() + 1);
+  const handleDayClick: DayClickEventHandler = (day, modifiers) => {
+    if (role !== 'admin' || !selectedEventType) return;
+
+    // Check if the day already has an event
+    const existingEventIndex = events.findIndex(
+        (e) => e.date.toDateString() === day.toDateString()
+    );
+
+    if (existingEventIndex !== -1) {
+        // If the clicked day already has the selected type, remove it.
+        if (events[existingEventIndex].type === selectedEventType) {
+             setEvents(events.filter((_, index) => index !== existingEventIndex));
+        } else {
+            // If it has a different type, update it to the new type.
+            const updatedEvents = [...events];
+            updatedEvents[existingEventIndex] = { date: day, type: selectedEventType };
+            setEvents(updatedEvents);
+        }
+    } else {
+        // If the day has no event, add a new one.
+        setEvents([...events, { date: day, type: selectedEventType }]);
     }
-    
-    // Merge new events with existing ones, overwriting dates
-    setEvents(prevEvents => {
-      const existingDates = new Set(newEvents.map(e => e.date.toDateString()));
-      const filteredOldEvents = prevEvents.filter(e => !existingDates.has(e.date.toDateString()));
-      return [...filteredOldEvents, ...newEvents];
-    });
   };
   
   const modifiers = {
@@ -96,71 +85,42 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
           <CalendarDays className="w-6 h-6" /> Semester Calendar
         </CardTitle>
         <CardDescription>
-          {role === 'admin' ? 'Define working days, holidays, and exam periods for the current semester.' : 'View the academic calendar for the current semester.'}
+          {role === 'admin' ? 'Select an event type below, then click on dates to apply it.' : 'View the academic calendar for the current semester.'}
         </CardDescription>
       </CardHeader>
-      <CardContent className={cn("grid grid-cols-1 gap-6", role === 'admin' && "md:grid-cols-3")}>
+      <CardContent className="grid grid-cols-1 gap-6">
         {role === 'admin' && (
-          <div className="md:col-span-1 space-y-4">
-            <h3 className="font-semibold">Calendar Controls</h3>
-            <div>
-              <Label htmlFor="date-range" className="text-sm font-medium">Select Date Range</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    id="date-range"
-                    variant={"outline"}
-                    className="w-full justify-start text-left font-normal mt-1"
-                  >
-                    {date?.from ? (
-                      date.to ? (
-                        <>
-                          {format(date.from, "LLL dd, y")} -{" "}
-                          {format(date.to, "LLL dd, y")}
-                        </>
-                      ) : (
-                        format(date.from, "LLL dd, y")
-                      )
-                    ) : (
-                      <span>Pick a date range</span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    initialFocus
-                    mode="range"
-                    defaultMonth={date?.from}
-                    selected={date}
-                    onSelect={setDate}
-                    numberOfMonths={1}
-                  />
-                </PopoverContent>
-              </Popover>
+          <div className="space-y-4">
+            <h3 className="font-semibold text-lg flex items-center gap-2"><Edit className="w-5 h-5"/> Calendar Controls</h3>
+            <p className="text-sm text-muted-foreground">First, pick an event type to use as a "brush". Then, click on dates in the calendar to mark them with that type. Clicking a date again will unmark it.</p>
+            <div className="flex flex-wrap gap-2">
+                <Button 
+                    variant={selectedEventType === 'working' ? 'default' : 'outline'} 
+                    onClick={() => setSelectedEventType('working')}
+                >
+                    <Briefcase className="mr-2 h-4 w-4" /> Working Day
+                </Button>
+                 <Button 
+                    variant={selectedEventType === 'holiday' ? 'destructive' : 'outline'} 
+                    onClick={() => setSelectedEventType('holiday')}
+                >
+                    <X className="mr-2 h-4 w-4" /> Holiday
+                </Button>
+                 <Button 
+                    variant={selectedEventType === 'exam' ? 'secondary' : 'outline'}
+                    onClick={() => setSelectedEventType('exam')}
+                >
+                    <Book className="mr-2 h-4 w-4" /> Exam Day
+                </Button>
             </div>
-
-            <div>
-              <Label htmlFor="event-type" className="text-sm font-medium">Event Type</Label>
-              <Select value={eventType} onValueChange={(v) => setEventType(v as EventType)}>
-                <SelectTrigger id="event-type" className="mt-1">
-                  <SelectValue placeholder="Select event type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="working">Working Day</SelectItem>
-                  <SelectItem value="holiday">Holiday</SelectItem>
-                  <SelectItem value="exam">Exam Day</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <Button onClick={handleApply} className="w-full">Apply to Calendar</Button>
           </div>
         )}
 
-        <div className={cn(role === 'admin' ? 'md:col-span-2' : 'col-span-1')}>
+        <div className="flex justify-center">
            <Calendar
             mode="multiple"
             selected={events.map(e => e.date)}
+            onDayClick={handleDayClick}
             modifiers={modifiers}
             modifiersStyles={modifiersStyles}
             className="rounded-md border"
@@ -168,7 +128,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
           />
         </div>
 
-        <div className={cn("space-y-2", role === 'admin' && "md:col-span-3")}>
+        <div className="space-y-2">
             <h4 className="font-semibold">Legend</h4>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
                 <div className="flex items-center text-sm gap-2"><div className="w-4 h-4 rounded-full" style={modifiersStyles.working} /> Working Day</div>
