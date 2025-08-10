@@ -30,10 +30,15 @@ export function AttendanceLogWidget() {
   return (
     <Card id="attendance-log">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 font-headline">
-          <ClipboardCheck className="w-6 h-6" /> Attendance Log
-        </CardTitle>
-        <CardDescription>Real-time attendance records for your class.</CardDescription>
+        <div className="flex items-center gap-3">
+            <div className="bg-primary/10 text-primary p-2 rounded-full">
+                <ClipboardCheck className="w-6 h-6" />
+            </div>
+            <div className="flex-1">
+                <CardTitle className="font-headline text-xl">Attendance Log</CardTitle>
+                <CardDescription>Real-time attendance records for your class.</CardDescription>
+            </div>
+        </div>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 gap-4 mb-6">

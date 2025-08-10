@@ -41,12 +41,17 @@ export function NotificationsWidget({ role }: NotificationsWidgetProps) {
   return (
     <Card id="notifications">
       <CardHeader>
-        <CardTitle className="font-headline flex items-center gap-2">
-          <Bell className="w-6 h-6" /> Notifications
-        </CardTitle>
-        <CardDescription>
-          Important alerts and updates for you.
-        </CardDescription>
+        <div className="flex items-center gap-3">
+          <div className="bg-primary/10 text-primary p-2 rounded-full">
+            <Bell className="w-6 h-6" />
+          </div>
+          <div className="flex-1">
+            <CardTitle className="font-headline text-xl"> Notifications</CardTitle>
+            <CardDescription>
+              Important alerts and updates for you.
+            </CardDescription>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
         {userNotifications.length > 0 ? (

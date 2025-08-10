@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -43,31 +44,38 @@ export function AppointmentsWidget({ role }: AppointmentsWidgetProps) {
 
   return (
     <Card id="appointments">
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <CardTitle className="flex items-center gap-2 font-headline">
-            <Calendar className="w-6 h-6" /> Appointments
-          </CardTitle>
-          <CardDescription>
-            {role === 'student' ? 'Book and manage meetings with faculty.' : 'Manage student appointment requests.'}
-          </CardDescription>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+             <div className="bg-primary/10 text-primary p-2 rounded-full">
+              <Calendar className="w-6 h-6" />
+            </div>
+            <div className="flex-1">
+              <CardTitle className="font-headline text-xl"> Appointments</CardTitle>
+              <CardDescription>
+                {role === 'student' ? 'Book and manage meetings with faculty.' : 'Manage student appointment requests.'}
+              </CardDescription>
+            </div>
+          </div>
+          <div>
+            {role === 'student' && <Button size="sm"><PlusCircle className="w-4 h-4 mr-2" /> Request</Button>}
+            {role === 'teacher' &&
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline">Set Availability</Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <CalendarComponent
+                    mode="single"
+                    selected={date}
+                    onSelect={setDate}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            }
+          </div>
         </div>
-        {role === 'student' && <Button size="sm"><PlusCircle className="w-4 h-4 mr-2" /> Request Meeting</Button>}
-        {role === 'teacher' &&
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="outline">Set Availability</Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0">
-              <CalendarComponent
-                mode="single"
-                selected={date}
-                onSelect={setDate}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
-        }
       </CardHeader>
       <CardContent>
         <Table>

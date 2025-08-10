@@ -17,20 +17,25 @@ type VideoMeetingsWidgetProps = {
 export function VideoMeetingsWidget({ role }: VideoMeetingsWidgetProps) {
   return (
     <Card id="meetings">
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <CardTitle className="flex items-center gap-2 font-headline">
-            <Video className="w-6 h-6" /> Video Meetings
-          </CardTitle>
-          <CardDescription>
-            Join live classes and scheduled meetings.
-          </CardDescription>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="bg-primary/10 text-primary p-2 rounded-full">
+              <Video className="w-6 h-6" />
+            </div>
+            <div className="flex-1">
+              <CardTitle className="font-headline text-xl">Video Meetings</CardTitle>
+              <CardDescription>
+                Join live classes and scheduled meetings.
+              </CardDescription>
+            </div>
+          </div>
+          {role === "teacher" && (
+            <Button size="sm">
+              <PlusCircle className="w-4 h-4 mr-2" /> New
+            </Button>
+          )}
         </div>
-        {role === "teacher" && (
-          <Button size="sm">
-            <PlusCircle className="w-4 h-4 mr-2" /> New Meeting
-          </Button>
-        )}
       </CardHeader>
       <CardContent>
         <div className="space-y-4">

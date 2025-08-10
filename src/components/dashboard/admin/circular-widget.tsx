@@ -29,12 +29,17 @@ export function CircularWidget() {
   return (
     <Card id="circular">
       <CardHeader>
-        <CardTitle className="font-headline flex items-center gap-2">
-          <Send className="w-6 h-6" /> Send Circular
-        </CardTitle>
-        <CardDescription>
-          Broadcast announcements to specific groups on campus.
-        </CardDescription>
+        <div className="flex items-center gap-3">
+          <div className="bg-primary/10 text-primary p-2 rounded-full">
+            <Send className="w-6 h-6" />
+          </div>
+          <div className="flex-1">
+            <CardTitle className="font-headline text-xl"> Send Circular</CardTitle>
+            <CardDescription>
+              Broadcast announcements to specific groups on campus.
+            </CardDescription>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">

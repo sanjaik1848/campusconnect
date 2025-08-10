@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -26,12 +27,17 @@ export function StatusUpdateWidget() {
   return (
     <Card id="status">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 font-headline">
-          <MapPin className="w-6 h-6" /> Update Your Status
-        </CardTitle>
-        <CardDescription>
-          Let students know where you are and if you're available.
-        </CardDescription>
+        <div className="flex items-center gap-3">
+          <div className="bg-primary/10 text-primary p-2 rounded-full">
+            <MapPin className="w-6 h-6" />
+          </div>
+          <div className="flex-1">
+            <CardTitle className="font-headline text-xl">Update Your Status</CardTitle>
+            <CardDescription>
+              Let students know where you are and if you're available.
+            </CardDescription>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
         <form className="space-y-4">

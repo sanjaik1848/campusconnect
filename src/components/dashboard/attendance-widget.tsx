@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -221,12 +222,17 @@ export function AttendanceWidget() {
   return (
     <Card id="attendance">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 font-headline">
-          <UserCheck className="w-6 h-6" /> Attendance
-        </CardTitle>
-        <CardDescription>
-          Mark your attendance using live location and camera validation.
-        </CardDescription>
+        <div className="flex items-center gap-3">
+          <div className="bg-primary/10 text-primary p-2 rounded-full">
+            <UserCheck className="w-6 h-6" />
+          </div>
+          <div className="flex-1">
+            <CardTitle className="font-headline text-xl">Attendance</CardTitle>
+            <CardDescription>
+              Mark your attendance using live validation.
+            </CardDescription>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
         {locationError && !location && <p className="text-sm text-destructive mb-4">{locationError}</p>}

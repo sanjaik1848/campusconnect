@@ -25,11 +25,11 @@ export default function StudentDashboard() {
         </div>
         <div className="lg:col-span-1 space-y-6">
           <AttendanceWidget />
+          <AppointmentsWidget role="student" />
           <VideoMeetingsWidget role="student" />
         </div>
       </div>
        <SemesterCalendarWidget role="student" />
-      <AppointmentsWidget role="student" />
     </div>
   );
 }

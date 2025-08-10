@@ -65,12 +65,17 @@ export function DepartmentHubWidget({ role }: DepartmentHubWidgetProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline flex items-center gap-2">
-          <Bot className="w-6 h-6" /> AI Department Assistant
-        </CardTitle>
-        <CardDescription>
-          Ask questions or request help for the {departmentName}.
-        </CardDescription>
+        <div className="flex items-center gap-3">
+          <div className="bg-primary/10 text-primary p-2 rounded-full">
+            <Bot className="w-6 h-6" />
+          </div>
+          <div className="flex-1">
+            <CardTitle className="font-headline text-xl">AI Department Assistant</CardTitle>
+            <CardDescription>
+              Ask questions or request help for the {departmentName}.
+            </CardDescription>
+          </div>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <ScrollArea className="h-72 w-full rounded-md border p-4">

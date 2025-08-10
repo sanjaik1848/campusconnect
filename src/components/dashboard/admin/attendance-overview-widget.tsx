@@ -47,12 +47,17 @@ export function AttendanceOverviewWidget() {
   return (
     <Card id="attendance-overview">
       <CardHeader>
-        <CardTitle className="font-headline flex items-center gap-2">
-          <ShieldCheck className="w-6 h-6" /> Attendance Overview
-        </CardTitle>
-        <CardDescription>
-          A high-level view of attendance across the campus.
-        </CardDescription>
+        <div className="flex items-center gap-3">
+          <div className="bg-primary/10 text-primary p-2 rounded-full">
+            <ShieldCheck className="w-6 h-6" /> 
+          </div>
+          <div className="flex-1">
+            <CardTitle className="font-headline text-xl">Attendance Overview</CardTitle>
+            <CardDescription>
+              A high-level view of attendance across the campus.
+            </CardDescription>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="departments">

@@ -16,18 +16,19 @@ export default function AdminDashboard() {
         <p className="text-muted-foreground">System-wide overview and management.</p>
       </div>
       
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <StaffFinderWidget />
-        <ClassManagementWidget />
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2 space-y-6">
+          <TimetableGeneratorWidget />
+          <CircularWidget />
+          <NotificationsWidget role="admin" />
+        </div>
+        <div className="xl:col-span-1 space-y-6">
+           <ClassManagementWidget />
+           <StaffFinderWidget />
+        </div>
       </div>
-
-      <TimetableGeneratorWidget />
-      <CircularWidget />
-      <NotificationsWidget role="admin" />
       <SemesterCalendarWidget role="admin" />
-
        <AttendanceOverviewWidget />
-
     </div>
   );
 }
