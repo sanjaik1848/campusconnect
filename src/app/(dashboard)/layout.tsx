@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, useEffect } from 'react';
 import {
   SidebarProvider,
   Sidebar,
@@ -22,6 +23,14 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   useNotifications();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    // This hook ensures that the component only renders on the client side,
+    // which prevents hydration mismatches caused by browser extensions or
+    // other client-side-only modifications.
+    setIsClient(true);
+  }, []);
 
   return (
     <SidebarProvider>
@@ -34,7 +43,7 @@ export default function DashboardLayout({
           <Separator />
         </SidebarHeader>
         <SidebarContent>
-          <DashboardNav />
+          {isClient && <DashboardNav />}
         </SidebarContent>
         <SidebarFooter>
           {/* Can add footer items here if needed */}
@@ -46,10 +55,16 @@ export default function DashboardLayout({
           <div className="flex-1">
             {/* Breadcrumbs or page title could go here */}
           </div>
-          <NotificationBell />
-          <UserNav />
+          {isClient && (
+            <>
+              <NotificationBell />
+              <UserNav />
+            </>
+          )}
         </header>
-        <main className="flex-1 p-4 sm:px-6 sm:py-6 relative">{children}</main>
+        <main className="flex-1 p-4 sm:px-6 sm:py-6 relative">
+          {isClient ? children : null}
+        </main>
       </div>
     </SidebarProvider>
   );
