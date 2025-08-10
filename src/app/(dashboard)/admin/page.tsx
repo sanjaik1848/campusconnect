@@ -1,3 +1,4 @@
+
 import { StaffFinderWidget } from "@/components/dashboard/staff-finder-widget";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ShieldCheck } from "lucide-react";
@@ -24,7 +25,6 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <StaffFinderWidget />
-          <TimetableGeneratorWidget />
         </div>
         <div className="lg:col-span-1 space-y-6">
            <ClassManagementWidget />
@@ -50,6 +50,7 @@ export default function AdminDashboard() {
 
       <SemesterCalendarWidget role="admin" />
       <NotificationsWidget role="admin" />
+      <TimetableGeneratorWidget />
     </div>
   );
 }
