@@ -62,19 +62,19 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
 
   const modifiersStyles = {
     working: { 
-      backgroundColor: 'hsl(var(--primary) / 0.2)', 
+      backgroundColor: 'hsl(var(--primary) / 0.1)', 
       color: 'hsl(var(--primary))', 
+      border: '1px solid hsl(var(--primary) / 0.2)',
       fontWeight: 'bold' 
     },
     holiday: { 
-      backgroundColor: 'hsl(var(--destructive) / 0.2)', 
+      backgroundColor: 'hsl(var(--destructive) / 0.1)', 
       color: 'hsl(var(--destructive))',
       textDecoration: 'line-through'
     },
     exam: { 
-      backgroundColor: 'hsl(var(--accent) / 0.2)', 
+      backgroundColor: 'hsl(var(--accent))', 
       color: 'hsl(var(--accent-foreground))',
-      border: '2px solid hsl(var(--accent))'
     },
   };
 
@@ -108,6 +108,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
                 </Button>
                  <Button 
                     variant={selectedEventType === 'exam' ? 'secondary' : 'outline'}
+                    style={selectedEventType === 'exam' ? { backgroundColor: 'hsl(var(--accent))', color: 'hsl(var(--accent-foreground))' } : {}}
                     onClick={() => setSelectedEventType('exam')}
                 >
                     <Book className="mr-2 h-4 w-4" /> Exam Day
@@ -131,9 +132,9 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
         <div className="space-y-2">
             <h4 className="font-semibold">Legend</h4>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
-                <div className="flex items-center text-sm gap-2"><div className="w-4 h-4 rounded-full" style={modifiersStyles.working} /> Working Day</div>
-                <div className="flex items-center text-sm gap-2"><div className="w-4 h-4 rounded-full" style={modifiersStyles.holiday} /> Holiday</div>
-                <div className="flex items-center text-sm gap-2"><div className="w-4 h-4 rounded-full" style={modifiersStyles.exam} /> Exam Day</div>
+                <div className="flex items-center text-sm gap-2"><div className="w-4 h-4 rounded-full border" style={modifiersStyles.working} /> Working Day</div>
+                <div className="flex items-center text-sm gap-2"><div className="w-4 h-4 rounded-full border" style={modifiersStyles.holiday} /> Holiday</div>
+                <div className="flex items-center text-sm gap-2"><div className="w-4 h-4 rounded-full border" style={modifiersStyles.exam} /> Exam Day</div>
             </div>
         </div>
       </CardContent>
