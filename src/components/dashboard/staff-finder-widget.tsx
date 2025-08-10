@@ -100,6 +100,18 @@ export function StaffFinderWidget() {
                       </Select>
                 </div>
                  <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="role" className="text-right">Role</Label>
+                    <Select>
+                        <SelectTrigger id="role" className="col-span-3">
+                            <SelectValue placeholder="Select a role" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="staff">Staff</SelectItem>
+                            <SelectItem value="hod">HOD (Head of Department)</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="status" className="text-right">Status</Label>
                     <Select>
                         <SelectTrigger id="status" className="col-span-3">
