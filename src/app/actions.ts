@@ -6,7 +6,7 @@ import { departmentAssistant, DepartmentAssistantInput, DepartmentAssistantOutpu
 import { generateTimetable } from '@/ai/flows/generate-timetable-flow';
 import type { GenerateTimetableInput, GenerateTimetableOutput } from '@/ai/schemas';
 import { headers } from 'next/headers';
-import { courses, teachers, departments, notifications, classrooms, assignments, studentDetails } from '@/lib/data';
+import { courses, teachers, departments, notifications, classrooms, assignments, studentDetails, campusZones } from '@/lib/data';
 
 type CheckAttendanceInput = {
   photoDataUri: string;
@@ -28,6 +28,32 @@ export async function getStudentIpAddress(): Promise<string> {
   // Returning a mocked local IP for demonstration purposes as the public IP is not useful here.
   return "172.16.58.189"; 
 }
+
+// Helper function to check if a point is inside a circle (geofence)
+const isInsideGeofence = (studentLocation: string, geofence: string): boolean => {
+    try {
+        const [studentLat, studentLon] = studentLocation.split(',').map(s => parseFloat(s.replace(/Lat: |Lon: /g, '')));
+        const [fenceLat, fenceLon, radiusMeters] = geofence.split(',').map(parseFloat);
+
+        const toRadians = (deg: number) => deg * Math.PI / 180;
+        const R = 6371e3; // Earth's radius in meters
+
+        const dLat = toRadians(studentLat - fenceLat);
+        const dLon = toRadians(studentLon - fenceLon);
+
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                  Math.cos(toRadians(fenceLat)) * Math.cos(toRadians(studentLat)) *
+                  Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        const distance = R * c; // in meters
+
+        return distance <= radiusMeters;
+    } catch (e) {
+        console.error("Error checking geofence:", e);
+        return false; // Fail safe
+    }
+};
 
 export async function checkAttendanceAction(input: CheckAttendanceInput): Promise<{ isValid: boolean; reason: string; }> {
   const studentIpAddress = await getStudentIpAddress();
@@ -53,15 +79,24 @@ export async function checkAttendanceAction(input: CheckAttendanceInput): Promis
       const course = courses.find(c => c.classroomId === input.classroomId);
       if (course) {
         // Find the teacher for the course (mocked relationship)
-        // In a real app, you'd have a teacherId on the course object
         const teacher = teachers.find(t => t.subject.includes(course.department.split(' ')[0]));
         const department = departments.find(d => d.name === course.department);
         
+        let reasonForNotification = result.reason;
+        
+        // If the failure is due to location, check against other campus zones
+        if (result.reason.toLowerCase().includes('location') || result.reason.toLowerCase().includes('geofence')) {
+            const locatedZone = campusZones.find(zone => isInsideGeofence(input.locationData, zone.geofence));
+            if (locatedZone) {
+                reasonForNotification = `Student not in class. Found in ${locatedZone.name}. Original reason: ${result.reason}`;
+            }
+        }
+
         if (teacher) {
            notifications.unshift({
                 id: `notif-${Date.now()}`,
                 recipientId: teacher.id,
-                message: `Attendance failed for Alex Johnson in ${course.courseCode}. Reason: ${result.reason}`,
+                message: `Attendance failed for Alex Johnson in ${course.courseCode}. Reason: ${reasonForNotification}`,
                 timestamp: new Date().toISOString(),
                 read: false,
             });
@@ -70,7 +105,7 @@ export async function checkAttendanceAction(input: CheckAttendanceInput): Promis
              notifications.unshift({
                 id: `notif-${Date.now() + 1}`,
                 recipientId: department.hodId,
-                message: `Attendance alert for student Alex Johnson in ${course.courseCode} (${teacher?.name}). Reason: ${result.reason}`,
+                message: `Attendance alert for student Alex Johnson in ${course.courseCode} (${teacher?.name}). Reason: ${reasonForNotification}`,
                 timestamp: new Date().toISOString(),
                 read: false,
             });

@@ -37,27 +37,29 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { courses, departments, classrooms, Classroom } from "@/lib/data";
-import { ClipboardList, PlusCircle, Building, BookOpen } from "lucide-react";
+import { courses, departments, classrooms, campusZones, Classroom } from "@/lib/data";
+import { ClipboardList, PlusCircle, Building, BookOpen, Map } from "lucide-react";
 
 export function ClassManagementWidget() {
   const [isCourseDialogOpen, setCourseDialogOpen] = useState(false);
   const [isClassroomDialogOpen, setClassroomDialogOpen] = useState(false);
+  const [isZoneDialogOpen, setZoneDialogOpen] = useState(false);
 
   return (
     <Card id="class-management">
       <CardHeader>
           <CardTitle className="font-headline flex items-center gap-2">
-            <ClipboardList className="w-6 h-6" /> Class & Course Management
+            <ClipboardList className="w-6 h-6" /> Class & Zone Management
           </CardTitle>
-          <CardDescription>Create classrooms with IP addresses and geofences, then assign them to courses.</CardDescription>
+          <CardDescription>Manage courses, classrooms, and other geofenced campus zones.</CardDescription>
       </CardHeader>
       <CardContent>
          <Tabs defaultValue="courses">
           <div className="flex justify-between items-center mb-4">
-            <TabsList>
+            <TabsList className="grid grid-cols-3 w-full md:w-auto">
               <TabsTrigger value="courses"><BookOpen className="w-4 h-4 mr-2" />Courses</TabsTrigger>
               <TabsTrigger value="classrooms"><Building className="w-4 h-4 mr-2" />Classrooms</TabsTrigger>
+              <TabsTrigger value="zones"><Map className="w-4 h-4 mr-2" />Campus Zones</TabsTrigger>
             </TabsList>
             
           </div>
@@ -233,6 +235,59 @@ export function ClassManagementWidget() {
                         <TableCell className="font-medium">{room.name}</TableCell>
                         <TableCell className="font-mono text-xs">{room.ipAddress}</TableCell>
                         <TableCell className="font-mono text-xs">{room.geofence || 'Not Set'}</TableCell>
+                    </TableRow>
+                    ))}
+                </TableBody>
+                </Table>
+          </TabsContent>
+          <TabsContent value="zones">
+              <div className="flex justify-end mb-4">
+                <Dialog open={isZoneDialogOpen} onOpenChange={setZoneDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button size="sm">
+                      <PlusCircle className="w-4 h-4 mr-2" /> Create Zone
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[480px]">
+                    <DialogHeader>
+                      <DialogTitle>Create a New Campus Zone</DialogTitle>
+                      <DialogDescription>
+                        Define geofenced areas like canteens, food courts, or libraries.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="zone-name" className="text-right">
+                          Zone Name
+                        </Label>
+                        <Input id="zone-name" placeholder="e.g., Canteen" className="col-span-3" />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="zone-geofence" className="text-right">
+                          Geofence
+                        </Label>
+                        <Input id="zone-geofence" placeholder="e.g., 10.938,76.937,30 (Lat,Lon,Radius M)" className="col-span-3" />
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button variant="outline" onClick={() => setZoneDialogOpen(false)}>Cancel</Button>
+                      <Button onClick={() => setZoneDialogOpen(false)}>Create Zone</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </div>
+               <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Zone Name</TableHead>
+                    <TableHead>Geofence (Lat,Lon,Radius)</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {campusZones.map((zone) => (
+                    <TableRow key={zone.id}>
+                        <TableCell className="font-medium">{zone.name}</TableCell>
+                        <TableCell className="font-mono text-xs">{zone.geofence}</TableCell>
                     </TableRow>
                     ))}
                 </TableBody>

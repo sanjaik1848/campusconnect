@@ -153,6 +153,19 @@ export const classrooms: Classroom[] = [
     { id: 'cr3', name: 'Room 105, Library Wing', ipAddress: '172.16.58.102' },
 ];
 
+export type CampusZone = {
+  id: string;
+  name: string;
+  geofence: string;
+}
+
+export const campusZones: CampusZone[] = [
+    { id: 'zone1', name: 'Canteen', geofence: '10.9385,76.9365,30' },
+    { id: 'zone2', name: 'Food Court', geofence: '10.9388,76.9370,25' },
+    { id: 'zone3', name: 'Library', geofence: '10.9395,76.9355,40' },
+];
+
+
 export type Course = {
   id: string;
   name: string;
