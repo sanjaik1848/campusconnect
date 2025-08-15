@@ -41,7 +41,7 @@ const allNavItems = [
 ];
 
 // We use a Map to ensure all hrefs are unique, preventing duplicate keys.
-const uniqueNavItems = new Map(allNavItems.map(item => [item.href, item])).values();
+const uniqueNavItems = Array.from(new Map(allNavItems.map(item => [item.href, item])).values());
 
 
 export function DashboardNav() {
@@ -54,7 +54,7 @@ export function DashboardNav() {
       icon: LayoutDashboard,
   }
 
-  const navItems = [dashboardLink, ...Array.from(uniqueNavItems)];
+  const navItems = [dashboardLink, ...uniqueNavItems];
 
   return (
     <SidebarMenu>
