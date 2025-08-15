@@ -10,106 +10,186 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { materials, assignments, Assignment } from "@/lib/data";
-import { BookOpen, Download, FileText, Upload, Video, Paperclip, FileQuestion } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { VideoMeetingsWidget } from "@/components/dashboard/video-meetings-widget";
+import { posts, assignments, students, teachers as allTeachers, Post, Assignment } from "@/lib/data";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BookOpen, Users, ClipboardList, Send, Paperclip, FileUp, MoreVertical, MessageSquare } from "lucide-react";
 
-type Role = "student" | "teacher" | "admin";
+type Role = "student" | "teacher";
 
-const statusVariant: { [key in Assignment["status"]]: "outline" | "default" | "destructive" } = {
-  "Not Submitted": "outline",
+const statusVariant: { [key in Assignment["status"]]: "default" | "destructive" | "secondary" } = {
+  "Pending": "secondary",
   "Submitted": "default",
-  "Late": "destructive",
+  "Graded": "destructive",
 };
 
-// Combine and sort materials and assignments into a single stream
-const learningStream = [
-  ...assignments.map(item => ({ ...item, type: 'assignment' as const })),
-  ...materials.map(item => ({ ...item, type: 'material' as const }))
-]
-// In a real app, you'd sort by a 'postedDate' field.
-// For this mock, we will just interleave them as is.
-
-const MaterialIcon = ({ type }: { type: "PDF" | "Video" | "Document" }) => {
-    switch(type) {
-        case 'PDF': return <FileText className="w-5 h-5" />;
-        case 'Video': return <Video className="w-5 h-5" />;
-        case 'Document': return <Paperclip className="w-5 h-5" />;
-        default: return <FileText className="w-5 h-5" />;
-    }
+const PostCard = ({ post, role }: { post: Post, role: Role }) => {
+    return (
+        <Card className="w-full">
+            <CardHeader className="flex flex-row items-start gap-4 space-y-0 p-4">
+                <Avatar>
+                    <AvatarImage src={post.author.avatar} data-ai-hint="person portrait" />
+                    <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                    <p className="font-semibold">{post.author.name}</p>
+                    <p className="text-xs text-muted-foreground">{post.timestamp}</p>
+                </div>
+                 <Button variant="ghost" size="icon">
+                    <MoreVertical className="w-4 h-4" />
+                </Button>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+                <p className="whitespace-pre-wrap">{post.content}</p>
+                {post.attachments && post.attachments.length > 0 && (
+                     <div className="mt-4">
+                        {post.attachments.map(file => (
+                            <Button variant="outline" asChild key={file.name}>
+                                <a href={file.url} target="_blank" rel="noopener noreferrer">
+                                    <Paperclip className="w-4 h-4 mr-2" />
+                                    {file.name}
+                                </a>
+                            </Button>
+                        ))}
+                    </div>
+                )}
+                {post.type === 'assignment' && role === 'student' && (
+                    <div className="mt-4 border-t pt-4 flex justify-between items-center">
+                        <p className="text-sm font-medium">Due: {post.dueDate}</p>
+                        <Button>
+                            <FileUp className="w-4 h-4 mr-2" />
+                            Submit Work
+                        </Button>
+                    </div>
+                )}
+            </CardContent>
+            <div className="p-4 border-t">
+                <h4 className="text-sm font-semibold mb-2">{post.comments.length} class comments</h4>
+                {post.comments.map(comment => (
+                     <div key={comment.id} className="flex items-start gap-3 mb-3">
+                         <Avatar className="w-8 h-8">
+                            <AvatarImage src={comment.author.avatar} data-ai-hint="person portrait" />
+                            <AvatarFallback>{comment.author.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                             <p className="text-sm font-semibold">{comment.author.name} <span className="text-xs text-muted-foreground font-normal ml-2">{comment.timestamp}</span></p>
+                             <p className="text-sm text-muted-foreground">{comment.content}</p>
+                        </div>
+                    </div>
+                ))}
+                <div className="flex gap-3 mt-4">
+                     <Avatar className="w-8 h-8">
+                        <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="person portrait" />
+                        <AvatarFallback>A</AvatarFallback>
+                    </Avatar>
+                    <Textarea placeholder="Add class comment..." className="resize-none" />
+                    <Button variant="ghost" size="icon"><Send className="w-5 h-5" /></Button>
+                </div>
+            </div>
+        </Card>
+    )
 }
 
-export default function LearningPage() {
-  const [role, setRole] = React.useState<Role>('student');
+const CreatePostWidget = () => (
+    <Card>
+        <CardContent className="p-4">
+             <Textarea placeholder="Announce something to your class" />
+             <div className="flex justify-between items-center mt-2">
+                <Button variant="outline"><Paperclip className="w-4 h-4 mr-2" /> Attach</Button>
+                <Button>Post</Button>
+             </div>
+        </CardContent>
+    </Card>
+)
 
+export default function LearningPage() {
+  const [role, setRole] = React.useState<Role>('teacher');
 
   return (
     <div className="space-y-6">
-        <div className="flex flex-row justify-between items-center">
-            <div>
-              <CardTitle className="flex items-center gap-2 font-headline text-3xl">
-                <BookOpen className="w-8 h-8" /> Learning Hub
-              </CardTitle>
-              <CardDescription className="text-muted-foreground mt-1">
-                Access course materials, track your assignments, and join meetings.
-              </CardDescription>
-            </div>
-            {role === "teacher" && (
-                <Button size="sm"><Upload className="w-4 h-4 mr-2" /> Upload New</Button>
-            )}
+        <div>
+            <CardTitle className="flex items-center gap-2 font-headline text-3xl">
+                <BookOpen className="w-8 h-8" /> Introduction to Computer Science
+            </CardTitle>
+            <CardDescription className="text-muted-foreground mt-1">
+                Course Code: CS101 | Section: A
+            </CardDescription>
         </div>
 
-        <VideoMeetingsWidget role={role} />
-
-        <div className="space-y-4">
-          <h2 className="text-2xl font-semibold font-headline">Materials & Assignments</h2>
-          {learningStream.map((item) => (
-            <Card key={item.id} className="w-full hover:bg-secondary/50 transition-colors">
-                <CardContent className="p-4 flex items-center gap-4">
-                    <Avatar className="bg-primary text-primary-foreground">
-                        <AvatarFallback>
-                            {item.type === 'assignment' 
-                                ? <FileQuestion className="w-6 h-6" />
-                                : <MaterialIcon type={item.type === 'material' ? item.title.endsWith('.pdf') ? 'PDF' : item.title.endsWith('.mp4') ? 'Video' : 'Document' : 'Document'} />
-                            }
-                        </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-grow">
-                         <p className="font-semibold">{item.title}</p>
-                         {item.type === 'assignment' ? (
-                            <p className="text-sm text-muted-foreground">Assignment | Due: {item.dueDate}</p>
-                         ) : (
-                            <p className="text-sm text-muted-foreground">Material posted by {item.uploadedBy}</p>
-                         )}
-                    </div>
-                    <div className="flex items-center gap-4">
-                        {item.type === 'assignment' && role === 'student' && (
-                             <div className="flex flex-col items-end">
-                                <Badge variant={statusVariant[item.status]}>{item.status}</Badge>
-                                 <Button variant="link" size="sm" className="mt-1" disabled={item.status === 'Submitted'}>
-                                    Submit Work
-                                </Button>
-                             </div>
-                        )}
-                        {item.type === 'material' && (
-                             <Button variant="outline" size="sm" asChild>
-                                <a href={item.fileUrl} download>
-                                <Download className="w-4 h-4 mr-2" /> Download
-                                </a>
-                            </Button>
-                        )}
-                         {item.type === 'assignment' && role === 'teacher' && (
-                            <Button variant="outline" size="sm">
-                                View Submissions
-                            </Button>
-                        )}
-                    </div>
-                </CardContent>
-            </Card>
-          ))}
-        </div>
+        <Tabs defaultValue="stream">
+            <TabsList className="w-full justify-start rounded-none bg-transparent border-b p-0 m-0">
+                <TabsTrigger value="stream">Stream</TabsTrigger>
+                <TabsTrigger value="classwork">Classwork</TabsTrigger>
+                <TabsTrigger value="people">People</TabsTrigger>
+            </TabsList>
+            <TabsContent value="stream" className="mt-6 space-y-6">
+                {role === 'teacher' && <CreatePostWidget />}
+                {posts.map(post => <PostCard key={post.id} post={post} role={role} />)}
+            </TabsContent>
+            <TabsContent value="classwork" className="mt-6">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><ClipboardList className="w-5 h-5" /> All Assignments</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {assignments.map(assignment => (
+                            <div key={assignment.id} className="flex items-center justify-between p-3 hover:bg-secondary rounded-lg">
+                                <div className="flex items-center gap-3">
+                                    <div className="p-2 bg-primary/10 text-primary rounded-full">
+                                        <Paperclip className="w-5 h-5" />
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">{assignment.title}</p>
+                                        <p className="text-sm text-muted-foreground">Due: {assignment.dueDate}</p>
+                                    </div>
+                                </div>
+                                <Badge variant={statusVariant[assignment.status]}>{assignment.status}</Badge>
+                            </div>
+                        ))}
+                    </CardContent>
+                </Card>
+            </TabsContent>
+            <TabsContent value="people" className="mt-6">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle className="font-headline text-xl text-primary">Teachers</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {allTeachers.slice(0, 2).map(teacher => (
+                             <div key={teacher.id} className="flex items-center gap-4">
+                                <Avatar className="w-10 h-10">
+                                    <AvatarImage src={teacher.avatar} data-ai-hint="person portrait"/>
+                                    <AvatarFallback>{teacher.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <p className="font-medium">{teacher.name}</p>
+                            </div>
+                        ))}
+                    </CardContent>
+                </Card>
+                 <Card className="mt-6">
+                    <CardHeader className="flex flex-row justify-between items-center">
+                        <CardTitle className="font-headline text-xl text-primary">Students</CardTitle>
+                        <p className="text-sm text-muted-foreground">{students.length} students</p>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                         {students.map(student => (
+                             <div key={student.id} className="flex items-center justify-between">
+                                <div className="flex items-center gap-4">
+                                    <Avatar className="w-10 h-10">
+                                        <AvatarImage src={student.avatar} data-ai-hint="person portrait" />
+                                        <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <p className="font-medium">{student.name}</p>
+                                </div>
+                                {role === 'teacher' && <Button variant="ghost" size="icon"><MoreVertical className="w-4 h-4" /></Button>}
+                            </div>
+                        ))}
+                    </CardContent>
+                </Card>
+            </TabsContent>
+        </Tabs>
     </div>
   );
 }

@@ -18,84 +18,92 @@ export type Teacher = {
 };
 
 export const teachers: Teacher[] = [
-  { 
-    id: "t1", 
-    name: "Dr. Evelyn Reed", 
-    avatar: "https://placehold.co/100x100.png", 
-    subject: "Physics", 
-    status: "In Office", 
+  {
+    id: "t1",
+    name: "Dr. Evelyn Reed",
+    avatar: "https://placehold.co/100x100.png",
+    subject: "Physics",
+    status: "In Office",
     location: "Office 101, Science Hall",
     defaultLocation: "Office 101, Science Hall",
-    schedule: [
-        { day: 'Monday', startTime: '10:00', endTime: '11:00', classroomId: 'cr1' },
-        { day: 'Wednesday', startTime: '14:00', endTime: '15:00', classroomId: 'cr1' },
-    ]
   },
-  { 
-    id: "t2", 
-    name: "Prof. Samuel Carter", 
-    avatar: "https://placehold.co/100x100.png", 
-    subject: "Computer Science", 
-    status: "In Office", 
-    location: "Office 214, Tech Building", 
+  {
+    id: "t2",
+    name: "Prof. Samuel Carter",
+    avatar: "https://placehold.co/100x100.png",
+    subject: "Computer Science",
+    status: "In Office",
+    location: "Office 214, Tech Building",
     defaultLocation: "Office 214, Tech Building",
-    schedule: [
-        { day: 'Monday', startTime: '11:00', endTime: '12:00', classroomId: 'cr2' },
-        { day: 'Tuesday', startTime: '09:00', endTime: '10:00', classroomId: 'cr2' },
-        { day: 'Thursday', startTime: '13:00', endTime: '14:00', classroomId: 'cr2' },
-    ]
-  },
-  { 
-    id: "t3", 
-    name: "Dr. Olivia Chen", 
-    avatar: "https://placehold.co/100x100.png", 
-    subject: "Literature", 
-    status: "Lab Duty", 
-    location: "Writing Lab, Library",
-    defaultLocation: "Writing Lab, Library",
-    schedule: [
-       { day: 'Friday', startTime: '10:00', endTime: '11:30', classroomId: 'cr3' },
-    ]
-  },
-  { 
-    id: "t4", 
-    name: "Mr. Ben Grant", 
-    avatar: "https://placehold.co/100x100.png", 
-    subject: "Mathematics", 
-    status: "Unavailable", 
-    location: "Off Campus",
-    defaultLocation: "Off Campus"
-  },
+  }
 ];
 
-export type Material = {
+export const students = [
+    { id: 's1', name: 'Alex Johnson', avatar: 'https://placehold.co/100x100.png' },
+    { id: 's2', name: 'Maria Garcia', avatar: 'https://placehold.co/100x100.png' },
+    { id: 's3', name: 'Sam Wilson', avatar: 'https://placehold.co/100x100.png' },
+    { id: 's4', name: 'John Doe', avatar: 'https://placehold.co/100x100.png' },
+];
+
+
+export type Post = {
   id: string;
-  title: string;
-  type: "PDF" | "Video" | "Document";
-  uploadedBy: string;
-  uploadDate: string;
-  fileUrl: string;
+  type: 'announcement' | 'assignment';
+  author: {
+    name: string;
+    avatar: string;
+  };
+  timestamp: string;
+  content: string;
+  attachments?: { name: string; url: string }[];
+  dueDate?: string;
+  comments: {
+      id: string;
+      author: { name: string; avatar: string; };
+      timestamp: string;
+      content: string;
+  }[];
 };
 
-export const materials: Material[] = [
-  { id: "m1", title: "Quantum Mechanics Intro.pdf", type: "PDF", uploadedBy: "Dr. Evelyn Reed", uploadDate: "2024-05-10", fileUrl: "#" },
-  { id: "m2", title: "Data Structures Lecture 5.mp4", type: "Video", uploadedBy: "Prof. Samuel Carter", uploadDate: "2024-05-12", fileUrl: "#" },
-  { id: "m3", title: "The Great Gatsby Analysis.docx", type: "Document", uploadedBy: "Dr. Olivia Chen", uploadDate: "2024-05-11", fileUrl: "#" },
+export const posts: Post[] = [
+    {
+        id: 'post1',
+        type: 'assignment',
+        author: { name: 'Prof. Samuel Carter', avatar: 'https://placehold.co/100x100.png' },
+        timestamp: 'May 22, 2024',
+        content: 'Please implement a doubly linked list in the language of your choice. Submit a zip file containing your source code.',
+        attachments: [{ name: 'assignment-spec.pdf', url: '#' }],
+        dueDate: 'June 5, 2024',
+        comments: []
+    },
+    {
+        id: 'post2',
+        type: 'announcement',
+        author: { name: 'Prof. Samuel Carter', avatar: 'https://placehold.co/100x100.png' },
+        timestamp: 'May 20, 2024',
+        content: 'Welcome to CS101! Please review the syllabus and be prepared to discuss it in our first class.',
+        attachments: [{ name: 'syllabus.pdf', url: '#' }],
+        comments: [
+            { id: 'c1', author: { name: 'Alex Johnson', avatar: 'https://placehold.co/100x100.png' }, timestamp: 'May 20, 2024', content: 'Looking forward to it!' }
+        ]
+    }
 ];
+
 
 export type Assignment = {
   id: string;
   title: string;
-  course: string;
+  topic: string;
   dueDate: string;
-  status: "Not Submitted" | "Submitted" | "Late";
+  status: "Pending" | "Submitted" | "Graded";
 };
 
 export const assignments: Assignment[] = [
-  { id: "a1", title: "Problem Set 3", course: "Physics", dueDate: "2024-05-20", status: "Not Submitted" },
-  { id: "a2", title: "Linked List Implementation", course: "Computer Science", dueDate: "2024-05-22", status: "Not Submitted" },
-  { id: "a3", title: "Essay on Modernism", course: "Literature", dueDate: "2024-05-18", status: "Submitted" },
+  { id: "a1", title: "Problem Set 3", topic: "Kinematics", dueDate: "2024-05-20", status: "Graded" },
+  { id: "a2", title: "Linked List Implementation", topic: "Data Structures", dueDate: "2024-06-05", status: "Pending" },
+  { id: "a3", title: "Essay on Modernism", topic: "Literary Analysis", dueDate: "2024-05-18", status: "Submitted" },
 ];
+
 
 export type Appointment = {
   id: string;
@@ -137,7 +145,7 @@ export const departments: Department[] = [
   { id: 'dep2', name: 'Electronics & Communication', hodId: 't1'},
   { id: 'dep3', name: 'Mechanical Engineering' },
   { id: 'dep4', name: 'Civil Engineering' },
-  { id: 'dep5', name: 'Information Technology', hodId: 't3' },
+  { id: 'dep5', name: 'Information Technology' },
 ];
 
 export type Classroom = {
@@ -149,7 +157,7 @@ export type Classroom = {
 
 export const classrooms: Classroom[] = [
     { id: 'cr1', name: 'Room 301, Science Hall', ipAddress: '172.16.58.100', geofence: '10.9390,76.9360,20' },
-    { id: 'cr2', name: 'Room 214, Tech Building', ipAddress: '172.16.58.101' },
+    { id: 'cr2', name: 'Room 214, Tech Building', ipAddress: '172.16.58.189' },
     { id: 'cr3', name: 'Room 105, Library Wing', ipAddress: '172.16.58.102' },
 ];
 
@@ -179,35 +187,35 @@ export type Course = {
 };
 
 export const courses: Course[] = [
-  { 
-    id: 'c1', 
-    name: 'Intro to Programming', 
-    courseCode: 'CS101', 
-    department: 'Computer Science & Engineering', 
-    year: 2, 
-    section: 'A', 
+  {
+    id: 'c1',
+    name: 'Intro to Programming',
+    courseCode: 'CS101',
+    department: 'Computer Science & Engineering',
+    year: 2,
+    section: 'A',
     classroomId: 'cr2',
     classroomName: 'Room 214, Tech Building',
     ipAddress: '172.16.58.101'
   },
-  { 
-    id: 'c2', 
-    name: 'Classical Mechanics', 
-    courseCode: 'PHY203', 
-    department: 'Electronics & Communication', 
-    year: 1, 
-    section: 'B', 
+  {
+    id: 'c2',
+    name: 'Classical Mechanics',
+    courseCode: 'PHY203',
+    department: 'Electronics & Communication',
+    year: 1,
+    section: 'B',
     classroomId: 'cr1',
     classroomName: 'Room 301, Science Hall',
     ipAddress: '172.16.58.100'
   },
-  { 
-    id: 'c3', 
-    name: 'Shakespeare', 
-    courseCode: 'LIT310', 
-    department: 'Information Technology', 
-    year: 3, 
-    section: 'A', 
+  {
+    id: 'c3',
+    name: 'Shakespeare',
+    courseCode: 'LIT310',
+    department: 'Information Technology',
+    year: 3,
+    section: 'A',
     classroomId: 'cr3',
     classroomName: 'Room 105, Library Wing',
     ipAddress: '172.16.58.102'
