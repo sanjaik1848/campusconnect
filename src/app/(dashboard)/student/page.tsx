@@ -1,3 +1,4 @@
+
 import { AttendanceWidget } from "@/components/dashboard/attendance-widget";
 import { StaffFinderWidget } from "@/components/dashboard/staff-finder-widget";
 import { AppointmentsWidget } from "@/components/dashboard/appointments-widget";
@@ -20,7 +21,6 @@ export default function StudentDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <DepartmentHubWidget role="student" />
-          <StaffFinderWidget />
           <CampusMapWidget />
         </div>
         <div className="lg:col-span-1 space-y-6">

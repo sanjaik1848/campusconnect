@@ -59,11 +59,11 @@ export function StaffFinderWidget() {
   const hodIds = departments.map(d => d.hodId);
 
   return (
-    <Card id="staff">
+    <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
           <CardTitle className="flex items-center gap-2 font-headline">
-            <MapPin className="w-6 h-6" /> Find Staff
+            <MapPin className="w-6 h-6" /> Staff Locations
           </CardTitle>
           <CardDescription>Real-time status of faculty on campus based on their schedule.</CardDescription>
         </div>

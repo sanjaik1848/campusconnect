@@ -10,7 +10,7 @@ import { AttendanceOverviewWidget } from "@/components/dashboard/admin/attendanc
 import { TimetableGeneratorWidget } from "@/components/dashboard/admin/timetable-generator-widget";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Users } from "lucide-react";
 
 export default function AdminDashboard() {
   return (
@@ -24,7 +24,23 @@ export default function AdminDashboard() {
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2 space-y-6">
-          <StaffFinderWidget />
+          <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <Users className="w-6 h-6" /> Staff Directory
+                </CardTitle>
+                <CardDescription>
+                    View, find, and manage all faculty and staff members.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Button asChild>
+                    <Link href="/staff">
+                        Go to Staff Page <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </Button>
+            </CardContent>
+          </Card>
           <ClassManagementWidget />
         </div>
         <div className="xl:col-span-1 space-y-6">

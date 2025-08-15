@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -28,7 +29,7 @@ import {
 
 const studentNav = [
   { href: "/student", label: "Dashboard", icon: LayoutDashboard },
-  { href: "#staff", label: "Find Staff", icon: MapPin },
+  { href: "/staff", label: "Find Staff", icon: Users },
   { href: "#campus-map", label: "Campus Map", icon: Globe },
   { href: "#semester-calendar", label: "Calendar", icon: CalendarDays },
   { href: "#attendance", label: "Attendance", icon: UserCheck },
@@ -41,6 +42,7 @@ const studentNav = [
 const teacherNav = [
   { href: "/teacher", label: "Dashboard", icon: LayoutDashboard },
   { href: "#status", label: "My Status", icon: MapPin },
+  { href: "/staff", label: "Find Staff", icon: Users },
   { href: "#attendance-log", label: "Attendance Log", icon: ClipboardCheck },
   { href: "#semester-calendar", label: "Calendar", icon: CalendarDays },
   { href: "/learning", label: "My Materials", icon: BookOpen },
@@ -51,7 +53,7 @@ const teacherNav = [
 
 const adminNav = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "#staff", label: "All Staff", icon: Users },
+  { href: "/staff", label: "All Staff", icon: Users },
   { href: "#class-management", label: "Classes", icon: ClipboardList },
   { href: "#timetable-generator", label: "Timetable", icon: CalendarClock },
   { href: "#semester-calendar", label: "Set Calendar", icon: CalendarDays },
