@@ -27,14 +27,12 @@ import {
 
 const studentNav = [
   { href: "/student", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/staff", label: "Staff", icon: Users },
   { href: "/learning", label: "Learning", icon: BookOpen },
   { href: "/events", label: "Events", icon: Megaphone },
 ];
 
 const teacherNav = [
   { href: "/teacher", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/staff", label: "Staff", icon: Users },
   { href: "/learning", label: "My Materials", icon: BookOpen },
   { href: "/events", label: "Events", icon: Megaphone },
   { href: "/notifications", label: "Notifications", icon: Bell}
@@ -42,7 +40,6 @@ const teacherNav = [
 
 const adminNav = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/staff", label: "All Staff", icon: Users },
   { href: "/class-management", label: "Classes", icon: ClipboardList },
   { href: "/timetable", label: "Timetable", icon: CalendarClock },
   { href: "/calendar", label: "Set Calendar", icon: CalendarDays },
