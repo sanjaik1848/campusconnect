@@ -24,6 +24,7 @@ import {
   FileClock,
 } from "lucide-react";
 
+// A single, unified list of all possible navigation items.
 const allNavItems = [
     // Common
     { href: "/staff", label: "Find Staff", icon: Users },
@@ -46,6 +47,10 @@ const allNavItems = [
     { href: "#settings", label: "System Settings", icon: Settings },
 ];
 
+// We use a Map to ensure all hrefs are unique, preventing duplicate keys.
+const uniqueNavItems = new Map(allNavItems.map(item => [item.href, item])).values();
+
+
 export function DashboardNav() {
   const pathname = usePathname();
   const role = pathname.split("/")[1] || "student";
@@ -56,7 +61,7 @@ export function DashboardNav() {
       icon: LayoutDashboard,
   }
 
-  const navItems = [dashboardLink, ...allNavItems];
+  const navItems = [dashboardLink, ...Array.from(uniqueNavItems)];
 
   return (
     <SidebarMenu>
