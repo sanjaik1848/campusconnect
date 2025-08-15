@@ -17,64 +17,51 @@ import {
   Video,
   UserCheck,
   Settings,
-  ShieldCheck,
   ClipboardList,
   CalendarDays,
   Megaphone,
   UserCog,
-  FileClock
+  FileClock,
 } from "lucide-react";
 
-const studentNav = [
-  { href: "/student", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/attendance", label: "Attendance", icon: UserCheck },
-  { href: "/learning", label: "Learning", icon: BookOpen },
-  { href: "/appointments", label: "Appointments", icon: Calendar },
-  { href: "/meetings", label: "Meetings", icon: Video },
-  { href: "/staff", label: "Find Staff", icon: Users },
-];
+const allNavItems = [
+    // Common
+    { href: "/staff", label: "Find Staff", icon: Users },
+    { href: "/events", label: "Events", icon: Megaphone },
+    { href: "/appointments", label: "Appointments", icon: Calendar },
+    { href: "/meetings", label: "Meetings", icon: Video },
+    
+    // Student specific
+    { href: "/attendance", label: "Attendance", icon: UserCheck },
+    { href: "/learning", label: "Learning", icon: BookOpen },
 
-const teacherNav = [
-  { href: "/teacher", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/status", label: "Update Status", icon: UserCog },
-  { href: "/attendance-log", label: "Attendance Log", icon: FileClock },
-  { href: "/appointments", label: "Appointments", icon: Calendar },
-   { href: "/staff", label: "Find Staff", icon: Users },
-];
+    // Teacher specific
+    { href: "/status", label: "Update Status", icon: UserCog },
+    { href: "/attendance-log", label: "Attendance Log", icon: FileClock },
 
-const adminNav = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/class-management", label: "Classes", icon: ClipboardList },
-  { href: "/calendar", label: "Set Calendar", icon: CalendarDays },
-  { href: "/events", label: "Events", icon: Megaphone },
-  { href: "/timetable", label: "Timetable", icon: Calendar },
-  { href: "/staff", label: "Find Staff", icon: Users },
-  { href: "#settings", label: "System Settings", icon: Settings },
+    // Admin specific
+    { href: "/class-management", label: "Classes", icon: ClipboardList },
+    { href: "/calendar", label: "Semester Calendar", icon: CalendarDays },
+    { href: "/timetable", label: "Timetable", icon: Calendar },
+    { href: "#settings", label: "System Settings", icon: Settings },
 ];
 
 export function DashboardNav() {
   const pathname = usePathname();
-  const role = pathname.split("/")[1];
+  const role = pathname.split("/")[1] || "student";
 
-  let navItems;
-  switch (role) {
-    case "student":
-      navItems = studentNav;
-      break;
-    case "teacher":
-      navItems = teacherNav;
-      break;
-    case "admin":
-      navItems = adminNav;
-      break;
-    default:
-      navItems = [];
+  const dashboardLink = {
+      href: `/${role}`,
+      label: "Dashboard",
+      icon: LayoutDashboard,
   }
+
+  const navItems = [dashboardLink, ...allNavItems];
 
   return (
     <SidebarMenu>
       {navItems.map((item) => (
-        <SidebarMenuItem key={item.label}>
+        <SidebarMenuItem key={item.href}>
           <Link href={item.href} className="w-full">
             <SidebarMenuButton
               isActive={pathname === item.href}
