@@ -26,9 +26,8 @@ export default function DashboardLayout({
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    // This hook ensures that the component only renders on the client side,
-    // which prevents hydration mismatches caused by browser extensions or
-    // other client-side-only modifications.
+    // This hook ensures that components causing hydration mismatches
+    // are only rendered on the client side.
     setIsClient(true);
   }, []);
 
@@ -43,7 +42,8 @@ export default function DashboardLayout({
           <Separator />
         </SidebarHeader>
         <SidebarContent>
-          {isClient && <DashboardNav />}
+          {/* The DashboardNav is now rendered on both server and client. */}
+          <DashboardNav />
         </SidebarContent>
         <SidebarFooter>
           {/* Can add footer items here if needed */}
@@ -55,6 +55,7 @@ export default function DashboardLayout({
           <div className="flex-1">
             {/* Breadcrumbs or page title could go here */}
           </div>
+          {/* UserNav and NotificationBell can remain client-side to prevent hydration issues */}
           {isClient && (
             <>
               <NotificationBell />
