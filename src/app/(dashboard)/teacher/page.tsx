@@ -1,7 +1,6 @@
 
 import { DepartmentHubWidget } from "@/components/dashboard/department-hub-widget";
 import { CampusMapWidget } from "@/components/dashboard/campus-map-widget";
-import { StaffFinderWidget } from "@/components/dashboard/staff-finder-widget";
 
 
 export default function TeacherDashboard() {
@@ -14,7 +13,6 @@ export default function TeacherDashboard() {
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-           <StaffFinderWidget />
            <DepartmentHubWidget role="teacher" />
         </div>
         <div className="lg:col-span-1 space-y-6">
