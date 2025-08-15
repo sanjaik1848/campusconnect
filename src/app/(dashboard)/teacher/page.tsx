@@ -1,10 +1,8 @@
 
-import { StaffFinderWidget } from "@/components/dashboard/staff-finder-widget";
-import { CampusMapWidget } from "@/components/dashboard/campus-map-widget";
-import { AppointmentsWidget } from "@/components/dashboard/appointments-widget";
-import { StatusUpdateWidget } from "@/components/dashboard/teacher/status-update-widget";
-import { AttendanceLogWidget } from "@/components/dashboard/teacher/attendance-log-widget";
 import { DepartmentHubWidget } from "@/components/dashboard/department-hub-widget";
+import { CampusMapWidget } from "@/components/dashboard/campus-map-widget";
+import { StaffFinderWidget } from "@/components/dashboard/staff-finder-widget";
+
 
 export default function TeacherDashboard() {
   return (
@@ -18,14 +16,11 @@ export default function TeacherDashboard() {
         <div className="lg:col-span-2 space-y-6">
            <StaffFinderWidget />
            <DepartmentHubWidget role="teacher" />
-           <AttendanceLogWidget />
         </div>
         <div className="lg:col-span-1 space-y-6">
-          <StatusUpdateWidget />
           <CampusMapWidget />
         </div>
       </div>
-      <AppointmentsWidget role="teacher" />
     </div>
   );
 }
