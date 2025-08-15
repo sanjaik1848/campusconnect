@@ -133,3 +133,22 @@ export async function generateTimetableAction(input: GenerateTimetableInput): Pr
     const result = await generateTimetable(input);
     return result;
 }
+
+export async function getPublicIpAddress(): Promise<{ ip: string | null }> {
+    try {
+        const response = await fetch('https://api.ipify.org?format=json', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+        if (!response.ok) {
+            return { ip: null };
+        }
+        const data = await response.json();
+        return { ip: data.ip || null };
+    } catch (error) {
+        console.error('Failed to fetch public IP:', error);
+        return { ip: null };
+    }
+}

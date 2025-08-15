@@ -20,15 +20,14 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { checkAttendanceAction } from "@/app/actions";
+import { checkAttendanceAction, getPublicIpAddress } from "@/app/actions";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { classrooms } from "@/lib/data";
 
 export function AttendanceWidget() {
   const [location, setLocation] = useState<string | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
-  // Revert to using a mocked IP for demonstration, as WebRTC is unreliable.
-  const [ipAddress, setIpAddress] = useState<string>("172.16.58.189");
+  const [ipAddress, setIpAddress] = useState<string | null>(null);
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [attendanceStatus, setAttendanceStatus] = useState<"pending" | "marked" | "failed">("pending");
@@ -37,6 +36,7 @@ export function AttendanceWidget() {
   const { toast } = useToast();
 
   useEffect(() => {
+    // Get location
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
@@ -47,6 +47,14 @@ export function AttendanceWidget() {
         setLocation(null);
       }
     );
+
+    // Get public IP
+    const fetchIp = async () => {
+        const { ip } = await getPublicIpAddress();
+        setIpAddress(ip || 'Could not fetch IP');
+    };
+    fetchIp();
+
   }, []);
 
   useEffect(() => {
@@ -139,6 +147,10 @@ export function AttendanceWidget() {
         throw new Error("No classrooms configured by the admin.");
       }
 
+      if (!ipAddress) {
+        throw new Error("IP Address not available.");
+      }
+
       const result = await checkAttendanceAction({
         photoDataUri,
         locationData: location || "Location not available",
@@ -219,7 +231,7 @@ export function AttendanceWidget() {
       </CardHeader>
       <CardContent>
         {locationError && !location && <p className="text-sm text-destructive mb-4">{locationError}</p>}
-        {getStatusContent()}
+        getStatusContent()}
         <p className="text-xs text-muted-foreground mt-4 text-center">You can only mark attendance during scheduled class hours.</p>
       </CardContent>
 
@@ -253,8 +265,8 @@ export function AttendanceWidget() {
             <div className="flex items-start gap-4 p-3 bg-secondary rounded-md">
                  <Wifi className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
                  <div className="flex-grow">
-                     <p className="text-sm font-medium text-secondary-foreground">IP Address (Local - Mocked for Demo)</p>
-                    <p className="text-sm text-secondary-foreground font-mono">{ipAddress}</p>
+                     <p className="text-sm font-medium text-secondary-foreground">Public IP Address</p>
+                    <p className="text-sm text-secondary-foreground font-mono">{ipAddress || "Fetching IP..."}</p>
                 </div>
             </div>
           </div>
