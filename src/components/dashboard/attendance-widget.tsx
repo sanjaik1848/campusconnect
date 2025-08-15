@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   Card,
   CardContent,
@@ -20,7 +20,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { checkAttendanceAction, getStudentIpAddress } from "@/app/actions";
+import { checkAttendanceAction } from "@/app/actions";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { classrooms } from "@/lib/data";
 
@@ -35,6 +35,32 @@ export function AttendanceWidget() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
 
+  const getLocalIP = useCallback(() => {
+    return new Promise<string>((resolve, reject) => {
+        try {
+            const pc = new RTCPeerConnection({ iceServers: [] });
+            pc.createDataChannel("");
+
+            pc.onicecandidate = (event) => {
+                if (!event || !event.candidate) return;
+                const candidate = event.candidate.candidate;
+                const ipRegex = /([0-9]{1,3}(\.[0-9]{1,3}){3})/;
+                const ipMatch = candidate.match(ipRegex);
+                if (ipMatch) {
+                    resolve(ipMatch[1]);
+                    pc.close();
+                }
+            };
+
+            pc.createOffer()
+              .then((offer) => pc.setLocalDescription(offer))
+              .catch((err) => reject(err));
+        } catch (err) {
+            reject(err);
+        }
+    });
+  }, []);
+
   useEffect(() => {
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -46,26 +72,18 @@ export function AttendanceWidget() {
         setLocation(null);
       }
     );
-  }, []);
 
-  useEffect(() => {
-    const getIp = async () => {
-      if (isDialogOpen) {
-        try {
-          const ip = await getStudentIpAddress();
-          setIpAddress(ip);
-        } catch (error) {
-          console.error('Error fetching IP address:', error);
-          toast({
-            variant: 'destructive',
-            title: 'IP Address Error',
-            description: 'Could not retrieve your IP address.',
-          });
-        }
-      }
-    };
-    getIp();
-  }, [isDialogOpen, toast]);
+    getLocalIP()
+        .then(ip => setIpAddress(ip))
+        .catch(err => {
+            console.error("Local IP error:", err);
+            toast({
+                variant: 'destructive',
+                title: 'IP Address Error',
+                description: 'Could not retrieve your local IP address via WebRTC.',
+            });
+        });
+  }, [getLocalIP, toast]);
 
   useEffect(() => {
     if (!isDialogOpen) {
@@ -149,6 +167,9 @@ export function AttendanceWidget() {
       if (!photoDataUri) {
         throw new Error("Could not capture frame from video.");
       }
+      if (!ipAddress) {
+        throw new Error("Local IP address is not available.");
+      }
       
       // In a real app, this would be determined by the student's schedule.
       // For now, we'll mock it to be the first classroom.
@@ -161,6 +182,7 @@ export function AttendanceWidget() {
         photoDataUri,
         locationData: location || "Location not available",
         classroomId: currentClassroom.id,
+        studentIpAddress: ipAddress,
       });
 
       if (result.isValid) {
@@ -272,7 +294,6 @@ export function AttendanceWidget() {
                  <div className="flex-grow">
                      <p className="text-sm font-medium text-secondary-foreground">IP Address (Local)</p>
                     <p className="text-sm text-secondary-foreground font-mono">{ipAddress || "Getting IP address..."}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Due to browser security, this is a placeholder. IP verification is for demonstration only.</p>
                 </div>
             </div>
           </div>
@@ -288,5 +309,3 @@ export function AttendanceWidget() {
     </Card>
   );
 }
-
-    
