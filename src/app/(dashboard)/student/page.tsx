@@ -1,12 +1,7 @@
 
 import { AttendanceWidget } from "@/components/dashboard/attendance-widget";
-import { StaffFinderWidget } from "@/components/dashboard/staff-finder-widget";
-import { AppointmentsWidget } from "@/components/dashboard/appointments-widget";
-import { VideoMeetingsWidget } from "@/components/dashboard/video-meetings-widget";
-import { CampusMapWidget } from "@/components/dashboard/campus-map-widget";
-import { StudentInfoWidget } from "@/components/dashboard/student/student-info-widget";
-import { SemesterCalendarWidget } from "@/components/dashboard/admin/semester-calendar-widget";
 import { DepartmentHubWidget } from "@/components/dashboard/department-hub-widget";
+import { StudentInfoWidget } from "@/components/dashboard/student/student-info-widget";
 
 export default function StudentDashboard() {
   return (
@@ -16,20 +11,15 @@ export default function StudentDashboard() {
         <p className="text-muted-foreground">Welcome back, Alex!</p>
       </div>
       
-      <StudentInfoWidget />
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
+          <StudentInfoWidget />
           <DepartmentHubWidget role="student" />
-          <CampusMapWidget />
         </div>
         <div className="lg:col-span-1 space-y-6">
           <AttendanceWidget />
-          <AppointmentsWidget role="student" />
-          <VideoMeetingsWidget role="student" />
         </div>
       </div>
-       <SemesterCalendarWidget role="student" />
     </div>
   );
 }

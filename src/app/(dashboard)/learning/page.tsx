@@ -2,7 +2,6 @@
 "use client";
 
 import * as React from "react";
-import { usePathname } from "next/navigation";
 import {
   Card,
   CardContent,
@@ -13,8 +12,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { materials, assignments, Assignment } from "@/lib/data";
-import { BookOpen, Download, FileText, Upload, Video, ListTodo, Paperclip, FileQuestion } from "lucide-react";
+import { BookOpen, Download, FileText, Upload, Video, Paperclip, FileQuestion } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { VideoMeetingsWidget } from "@/components/dashboard/video-meetings-widget";
 
 type Role = "student" | "teacher" | "admin";
 
@@ -42,11 +42,6 @@ const MaterialIcon = ({ type }: { type: "PDF" | "Video" | "Document" }) => {
 }
 
 export default function LearningPage() {
-  const pathname = usePathname();
-  // A simple way to get the role. In a real app, you'd use auth context.
-  // This is a bit of a hack since /learning isn't under /student or /teacher.
-  // We'll default to student for now, as it's the most common view.
-  // A better approach would involve session or context-based role management.
   const [role, setRole] = React.useState<Role>('student');
 
 
@@ -58,14 +53,18 @@ export default function LearningPage() {
                 <BookOpen className="w-8 h-8" /> Learning Hub
               </CardTitle>
               <CardDescription className="text-muted-foreground mt-1">
-                Access course materials and track your assignments.
+                Access course materials, track your assignments, and join meetings.
               </CardDescription>
             </div>
             {role === "teacher" && (
                 <Button size="sm"><Upload className="w-4 h-4 mr-2" /> Upload New</Button>
             )}
         </div>
+
+        <VideoMeetingsWidget role={role} />
+
         <div className="space-y-4">
+          <h2 className="text-2xl font-semibold font-headline">Materials & Assignments</h2>
           {learningStream.map((item) => (
             <Card key={item.id} className="w-full hover:bg-secondary/50 transition-colors">
                 <CardContent className="p-4 flex items-center gap-4">
