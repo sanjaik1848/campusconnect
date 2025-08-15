@@ -21,29 +21,28 @@ import {
   ClipboardList,
   CalendarDays,
   Megaphone,
-  CalendarClock,
-  Bell,
 } from "lucide-react";
 
 const studentNav = [
   { href: "/student", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/learning", label: "Learning", icon: BookOpen },
-  { href: "/events", label: "Events", icon: Megaphone },
+  { href: "#attendance", label: "Attendance", icon: UserCheck },
+  { href: "#learning", label: "Learning", icon: BookOpen },
+  { href: "#appointments", label: "Appointments", icon: Calendar },
+  { href: "#meetings", label: "Meetings", icon: Video },
 ];
 
 const teacherNav = [
   { href: "/teacher", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/learning", label: "My Materials", icon: BookOpen },
-  { href: "/events", label: "Events", icon: Megaphone },
-  { href: "/notifications", label: "Notifications", icon: Bell}
+  { href: "#status", label: "Update Status", icon: UserCheck },
+  { href: "#log", label: "Attendance Log", icon: ShieldCheck },
+  { href: "#appointments", label: "Appointments", icon: Calendar },
 ];
 
 const adminNav = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/class-management", label: "Classes", icon: ClipboardList },
-  { href: "/timetable", label: "Timetable", icon: CalendarClock },
-  { href: "/calendar", label: "Set Calendar", icon: CalendarDays },
-  { href: "/events", label: "Events", icon: Megaphone },
+  { href: "#class-management", label: "Classes", icon: ClipboardList },
+  { href: "#semester-calendar", label: "Set Calendar", icon: CalendarDays },
+  { href: "#events", label: "Events", icon: Megaphone },
   { href: "#settings", label: "System Settings", icon: Settings },
 ];
 
@@ -72,7 +71,7 @@ export function DashboardNav() {
         <SidebarMenuItem key={item.label}>
           <Link href={item.href} className="w-full">
             <SidebarMenuButton
-              isActive={pathname === item.href}
+              isActive={pathname === item.href || (item.href.startsWith("#") && pathname.endsWith(item.href))}
               tooltip={item.label}
             >
               <item.icon />

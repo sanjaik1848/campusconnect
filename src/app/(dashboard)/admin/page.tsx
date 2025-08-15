@@ -20,15 +20,13 @@ export default function AdminDashboard() {
         <p className="text-muted-foreground">System-wide overview and management.</p>
       </div>
 
-      <AttendanceOverviewWidget />
-
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="xl:col-span-2 space-y-6">
-           <StaffFinderWidget />
-           <ClassManagementWidget />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <StaffFinderWidget />
         </div>
-        <div className="xl:col-span-1 space-y-6">
-           <CircularWidget />
+        <div className="lg:col-span-1 space-y-6">
+          <AttendanceOverviewWidget />
+          <CircularWidget />
         </div>
       </div>
       
@@ -41,16 +39,22 @@ export default function AdminDashboard() {
         </CardHeader>
         <CardContent>
             <Button asChild>
-                <Link href="/events">
+                <Link href="#events">
                     Go to Events Page <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
             </Button>
         </CardContent>
       </Card>
 
-      <SemesterCalendarWidget role="admin" />
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <ClassManagementWidget />
+        <SemesterCalendarWidget role="admin" />
+      </div>
+
       <NotificationsWidget role="admin" />
+
       <TimetableGeneratorWidget />
+
     </div>
   );
 }
