@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -25,21 +26,14 @@ import {
 
 // A single, unified list of all possible navigation items.
 const allNavItems = [
-    // Common
     { href: "/staff", label: "Find Staff", icon: Users },
     { href: "/events", label: "Events", icon: Megaphone },
     { href: "/appointments", label: "Appointments", icon: Calendar },
     { href: "/meetings", label: "Meetings", icon: Video },
-    
-    // Student specific
     { href: "/attendance", label: "Attendance", icon: UserCheck },
     { href: "/learning", label: "Learning", icon: BookOpen },
-
-    // Teacher specific
     { href: "/status", label: "Update Status", icon: UserCog },
     { href: "/attendance-log", label: "Attendance Log", icon: FileClock },
-
-    // Admin specific
     { href: "/class-management", label: "Classes", icon: ClipboardList },
     { href: "/calendar", label: "Semester Calendar", icon: CalendarDays },
     { href: "/timetable", label: "Timetable", icon: Calendar },
