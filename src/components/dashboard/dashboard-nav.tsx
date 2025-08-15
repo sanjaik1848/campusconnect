@@ -24,37 +24,48 @@ import {
   FileClock,
 } from "lucide-react";
 
-// A single, unified list of all possible navigation items.
-const allNavItems = [
+const studentNavItems = [
+    { href: "/student", label: "Dashboard", icon: LayoutDashboard },
     { href: "/staff", label: "Find Staff", icon: Users },
     { href: "/events", label: "Events", icon: Megaphone },
     { href: "/appointments", label: "Appointments", icon: Calendar },
     { href: "/meetings", label: "Meetings", icon: Video },
     { href: "/attendance", label: "Attendance", icon: UserCheck },
     { href: "/learning", label: "Learning", icon: BookOpen },
+];
+
+const teacherNavItems = [
+    { href: "/teacher", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/staff", label: "Find Staff", icon: Users },
+    { href: "/events", label: "Events", icon: Megaphone },
+    { href: "/appointments", label: "Appointments", icon: Calendar },
+    { href: "/meetings", label: "Meetings", icon: Video },
+    { href: "/learning", label: "Learning", icon: BookOpen },
     { href: "/status", label: "Update Status", icon: UserCog },
     { href: "/attendance-log", label: "Attendance Log", icon: FileClock },
+];
+
+const adminNavItems = [
+    { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/staff", label: "Find Staff", icon: Users },
+    { href: "/events", label: "Events", icon: Megaphone },
     { href: "/class-management", label: "Classes", icon: ClipboardList },
     { href: "/calendar", label: "Semester Calendar", icon: CalendarDays },
     { href: "/timetable", label: "Timetable", icon: Calendar },
     { href: "#settings", label: "System Settings", icon: Settings },
 ];
 
-// We use a Map to ensure all hrefs are unique, preventing duplicate keys.
-const uniqueNavItems = Array.from(new Map(allNavItems.map(item => [item.href, item])).values());
-
-
 export function DashboardNav() {
   const pathname = usePathname();
   const role = pathname.split("/")[1] || "student";
 
-  const dashboardLink = {
-      href: `/${role}`,
-      label: "Dashboard",
-      icon: LayoutDashboard,
+  let navItems = studentNavItems;
+  if (role === 'teacher') {
+    navItems = teacherNavItems;
+  } else if (role === 'admin') {
+    navItems = adminNavItems;
   }
 
-  const navItems = [dashboardLink, ...uniqueNavItems];
 
   return (
     <SidebarMenu>
