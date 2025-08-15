@@ -220,6 +220,7 @@ export const studentDetails = {
   department: "Computer Science & Engineering",
   class: "2nd Year, Section A",
   semester: "4th Semester",
+  referencePhoto: "https://placehold.co/400x400.png",
 };
 
 export const attendanceSummary = {

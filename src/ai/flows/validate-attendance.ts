@@ -20,6 +20,11 @@ const ValidateAttendanceInputSchema = z.object({
     .describe(
       "A photo of the student, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
+  referencePhotoDataUri: z
+    .string()
+    .describe(
+        "The student's reference photo from their profile, as a data URI for face matching."
+    ),
   locationData: z.string().describe('The GPS location data of the student.'),
   studentIpAddress: z.string().describe("The student's current public IP address."),
   classroomIpAddress: z.string().describe("The classroom's expected local IP address (or Gateway IP)."),
@@ -44,13 +49,21 @@ const prompt = ai.definePrompt({
   output: {schema: ValidateAttendanceOutputSchema},
   prompt: `You are an AI assistant that validates student attendance based on a photo, location data, IP address, and classroom geofence.
 
-  1.  **Analyze the student's photo**: Determine if their eye movement suggests they are actively present and looking at the camera, not just a static photo. This is the most important factor.
-  2.  **Check Location & Geofence**: Compare the student's location with the classroom's geofence. The student must be within the geofence radius.
-  3.  **Verify the IP Address**: Compare the student's public IP address with the classroom's expected local IP address. They will likely not match, as one is public and one is local. Do not fail the attendance if the photo and location are good but the IP does not match. Treat the IP check as a secondary, low-priority verification step.
+  Your primary tasks are:
+  1.  **Face Recognition**: Compare the live photo with the student's reference photo. They must be the same person.
+  2.  **Liveness Check**: Analyze the student's live photo to ensure it's a live person and not a static image. Check for eye movement, blinking, or other signs of life. This is a critical step.
+  3.  **Location & Geofence Check**: Compare the student's GPS location with the classroom's geofence. The student must be within the defined radius.
+  4.  **IP Address Verification (Secondary)**: Compare the student's public IP address with the classroom's expected IP. This is a secondary check and should not be the sole reason for failure, especially if face, liveness, and location are valid.
 
-  Based on your analysis of all three points (Photo, Geofence, and IP Address), determine if the attendance is valid. If the photo analysis or geofence check fails, the attendance is invalid regardless of other factors.
+  **Validation Logic:**
+  - The attendance is **INVALID** if the Face Recognition fails.
+  - The attendance is **INVALID** if the Liveness Check fails.
+  - The attendance is **INVALID** if the Location & Geofence check fails.
+  - If all primary checks (Face, Liveness, Location) pass, the attendance is **VALID**.
 
-  - Photo: {{media url=photoDataUri}}
+  **Input Data:**
+  - Live Photo: {{media url=photoDataUri}}
+  - Reference Photo (for Face ID): {{media url=referencePhotoDataUri}}
   - Student's Location Data: {{locationData}}
   - Classroom's Geofence: {{classroomGeofence}}
   - Student's IP Address: {{studentIpAddress}}

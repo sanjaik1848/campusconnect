@@ -48,9 +48,18 @@ export async function checkAttendanceAction(input: CheckAttendanceInput): Promis
     if (!classroom) {
         throw new Error('Classroom configuration not found for attendance check.');
     }
+    
+    // For face matching, we need the student's reference photo.
+    // In a real app, you'd fetch this from a user profile database. Here, we mock it.
+    const referencePhotoDataUri = studentDetails.referencePhoto;
+    if (!referencePhotoDataUri) {
+         throw new Error('Student reference photo not found for face matching.');
+    }
+
 
     const validationInput: ValidateAttendanceInput = {
       photoDataUri: input.photoDataUri,
+      referencePhotoDataUri,
       locationData: input.locationData,
       studentIpAddress: input.studentIpAddress,
       classroomId: classroom.id,

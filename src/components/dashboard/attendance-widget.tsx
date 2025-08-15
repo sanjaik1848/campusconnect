@@ -240,12 +240,14 @@ export function AttendanceWidget() {
           <DialogHeader>
             <DialogTitle>Confirm Your Presence</DialogTitle>
             <DialogDescription>
-              We need to verify your location and capture a photo to confirm your attendance.
+              Center your face in the circle for verification. We'll capture a photo to confirm your attendance.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="rounded-lg overflow-hidden border">
-               <video ref={videoRef} className="w-full aspect-video rounded-md" autoPlay muted />
+            <div className="flex justify-center items-center">
+              <div className="w-64 h-64 rounded-full overflow-hidden border-4 border-primary">
+                 <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted />
+              </div>
             </div>
              { !hasCameraPermission && (
                 <Alert variant="destructive">
