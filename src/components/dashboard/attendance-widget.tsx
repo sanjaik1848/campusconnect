@@ -27,39 +27,14 @@ import { classrooms } from "@/lib/data";
 export function AttendanceWidget() {
   const [location, setLocation] = useState<string | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
-  const [ipAddress, setIpAddress] = useState<string | null>(null);
+  // Revert to using a mocked IP for demonstration, as WebRTC is unreliable.
+  const [ipAddress, setIpAddress] = useState<string>("172.16.58.189");
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [attendanceStatus, setAttendanceStatus] = useState<"pending" | "marked" | "failed">("pending");
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean>(true);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
-
-  const getLocalIP = useCallback(() => {
-    return new Promise<string>((resolve, reject) => {
-        try {
-            const pc = new RTCPeerConnection({ iceServers: [] });
-            pc.createDataChannel("");
-
-            pc.onicecandidate = (event) => {
-                if (!event || !event.candidate) return;
-                const candidate = event.candidate.candidate;
-                const ipRegex = /([0-9]{1,3}(\.[0-9]{1,3}){3})/;
-                const ipMatch = candidate.match(ipRegex);
-                if (ipMatch) {
-                    resolve(ipMatch[1]);
-                    pc.close();
-                }
-            };
-
-            pc.createOffer()
-              .then((offer) => pc.setLocalDescription(offer))
-              .catch((err) => reject(err));
-        } catch (err) {
-            reject(err);
-        }
-    });
-  }, []);
 
   useEffect(() => {
     navigator.geolocation.getCurrentPosition(
@@ -72,18 +47,7 @@ export function AttendanceWidget() {
         setLocation(null);
       }
     );
-
-    getLocalIP()
-        .then(ip => setIpAddress(ip))
-        .catch(err => {
-            console.error("Local IP error:", err);
-            toast({
-                variant: 'destructive',
-                title: 'IP Address Error',
-                description: 'Could not retrieve your local IP address via WebRTC.',
-            });
-        });
-  }, [getLocalIP, toast]);
+  }, []);
 
   useEffect(() => {
     if (!isDialogOpen) {
@@ -166,9 +130,6 @@ export function AttendanceWidget() {
       const photoDataUri = captureFrame();
       if (!photoDataUri) {
         throw new Error("Could not capture frame from video.");
-      }
-      if (!ipAddress) {
-        throw new Error("Local IP address is not available.");
       }
       
       // In a real app, this would be determined by the student's schedule.
@@ -292,8 +253,8 @@ export function AttendanceWidget() {
             <div className="flex items-start gap-4 p-3 bg-secondary rounded-md">
                  <Wifi className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
                  <div className="flex-grow">
-                     <p className="text-sm font-medium text-secondary-foreground">IP Address (Local)</p>
-                    <p className="text-sm text-secondary-foreground font-mono">{ipAddress || "Getting IP address..."}</p>
+                     <p className="text-sm font-medium text-secondary-foreground">IP Address (Local - Mocked for Demo)</p>
+                    <p className="text-sm text-secondary-foreground font-mono">{ipAddress}</p>
                 </div>
             </div>
           </div>
