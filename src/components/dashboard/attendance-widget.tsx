@@ -121,13 +121,13 @@ export function AttendanceWidget() {
 
   const handleMarkAttendance = () => {
     if (attendanceChoice === 'present') {
-      if (location || !locationError) {
+      if (location && !locationError) {
         setDialogOpen(true);
       } else {
          toast({
           variant: "destructive",
           title: "Location Error",
-          description: locationError,
+          description: locationError || "Location not available.",
         });
       }
     } else if (attendanceChoice === 'absent') {
@@ -240,7 +240,7 @@ export function AttendanceWidget() {
                         <Label htmlFor="absent">Absent</Label>
                     </div>
                 </RadioGroup>
-                <Button onClick={handleMarkAttendance} disabled={!attendanceChoice || (!location && !!locationError)} className="w-full">
+                <Button onClick={handleMarkAttendance} disabled={!attendanceChoice || (attendanceChoice === 'present' && !location)} className="w-full">
                     <UserCheck className="mr-2 h-4 w-4" />
                     Submit
                 </Button>
@@ -318,3 +318,5 @@ export function AttendanceWidget() {
     </Card>
   );
 }
+
+    
