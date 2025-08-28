@@ -23,7 +23,7 @@ const GoogleIcon = () => (
 export default function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
-  const [email, setEmail] = React.useState("test@campus.edu");
+  const [email, setEmail] = React.useState("student@campus.edu");
   const [password, setPassword] = React.useState("password");
   const [isLoading, setIsLoading] = React.useState(false);
 
@@ -32,8 +32,19 @@ export default function LoginForm() {
     setIsLoading(true);
     // Mock login behavior
     setTimeout(() => {
-        if (email === "test@campus.edu" && password === "password") {
-            router.push(`/student`);
+        let route = '';
+        if (password === "password") {
+            if (email.startsWith('student')) {
+                route = '/student';
+            } else if (email.startsWith('teacher')) {
+                route = '/teacher';
+            } else if (email.startsWith('admin')) {
+                route = '/admin';
+            }
+        }
+        
+        if (route) {
+            router.push(route);
         } else {
              toast({
                 variant: "destructive",
@@ -61,11 +72,12 @@ export default function LoginForm() {
                 <Input
                 id="email"
                 type="email"
-                placeholder="name@example.com"
+                placeholder="student@campus.edu"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 />
+                 <p className="text-xs text-muted-foreground">Hint: Use student@, teacher@, or admin@</p>
             </div>
             <div className="grid gap-2">
                 <Label htmlFor="password">Password</Label>
@@ -76,6 +88,7 @@ export default function LoginForm() {
                     onChange={(e) => setPassword(e.target.value)}
                     required 
                 />
+                 <p className="text-xs text-muted-foreground">Hint: The password is `password`</p>
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading && <Loader2 className="animate-spin mr-2" />}
