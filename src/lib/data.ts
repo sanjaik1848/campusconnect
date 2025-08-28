@@ -38,11 +38,18 @@ export const teachers: Teacher[] = [
   }
 ];
 
-export const students = [
-    { id: 's1', name: 'Alex Johnson', avatar: 'https://placehold.co/100x100.png' },
-    { id: 's2', name: 'Maria Garcia', avatar: 'https://placehold.co/100x100.png' },
-    { id: 's3', name: 'Sam Wilson', avatar: 'https://placehold.co/100x100.png' },
-    { id: 's4', name: 'John Doe', avatar: 'https://placehold.co/100x100.png' },
+export type Student = {
+    id: string;
+    name: string;
+    avatar: string;
+    attendance: number;
+}
+
+export const students: Student[] = [
+    { id: 's1', name: 'Alex Johnson', avatar: 'https://placehold.co/100x100.png', attendance: 92 },
+    { id: 's2', name: 'Maria Garcia', avatar: 'https://placehold.co/100x100.png', attendance: 85 },
+    { id: 's3', name: 'Sam Wilson', avatar: 'https://placehold.co/100x100.png', attendance: 71 },
+    { id: 's4', name: 'John Doe', avatar: 'https://placehold.co/100x100.png', attendance: 95 },
 ];
 
 
@@ -98,12 +105,13 @@ export type Assignment = {
   status: "Pending" | "Submitted" | "Graded";
   totalMarks: number;
   grades: { [studentId: string]: number | undefined };
+  course: string;
 };
 
 export const assignments: Assignment[] = [
-  { id: "a1", title: "Problem Set 3", topic: "Kinematics", dueDate: "2024-05-20", status: "Graded", totalMarks: 100, grades: { 's1': 85, 's2': 92, 's3': 78, 's4': 88 } },
-  { id: "a2", title: "Linked List Implementation", topic: "Data Structures", dueDate: "2024-06-05", status: "Pending", totalMarks: 100, grades: { 's1': 95, 's2': 88 } },
-  { id: "a3", title: "Essay on Modernism", topic: "Literary Analysis", dueDate: "2024-05-18", status: "Submitted", totalMarks: 50, grades: {} },
+  { id: "a1", title: "Problem Set 3", topic: "Kinematics", dueDate: "2024-05-20", status: "Graded", totalMarks: 100, grades: { 's1': 85, 's2': 92, 's3': 78, 's4': 88 }, course: 'PHY203' },
+  { id: "a2", title: "Linked List Implementation", topic: "Data Structures", dueDate: "2024-06-05", status: "Pending", totalMarks: 100, grades: { 's1': 95, 's2': 88, 's3': 60 }, course: 'CS101' },
+  { id: "a3", title: "Essay on Modernism", topic: "Literary Analysis", dueDate: "2024-05-18", status: "Submitted", totalMarks: 50, grades: { 's1': 45, 's2': 40, 's4': 48 }, course: 'LIT310' },
 ];
 
 

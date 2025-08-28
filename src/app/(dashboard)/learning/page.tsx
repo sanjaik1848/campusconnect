@@ -21,10 +21,16 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { posts, assignments as allAssignments, students, teachers as allTeachers, Post, Assignment } from "@/lib/data";
+import { posts, assignments as allAssignments, students, teachers as allTeachers, Post, Assignment, Student } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookOpen, Users, ClipboardList, Send, Paperclip, FileUp, MoreVertical, MessageSquare, Award } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { StudentPerformanceDialog } from "@/components/dashboard/student/student-performance-dialog";
 
 type Role = "student" | "teacher";
 
@@ -192,6 +198,53 @@ const GradesTab = () => {
     )
 }
 
+const PeopleTab = ({role}: {role: Role}) => {
+    return (
+        <Dialog>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline text-xl text-primary">Teachers</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {allTeachers.slice(0, 2).map(teacher => (
+                         <div key={teacher.id} className="flex items-center gap-4">
+                            <Avatar className="w-10 h-10">
+                                <AvatarImage src={teacher.avatar} data-ai-hint="person portrait"/>
+                                <AvatarFallback>{teacher.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <p className="font-medium">{teacher.name}</p>
+                        </div>
+                    ))}
+                </CardContent>
+            </Card>
+             <Card className="mt-6">
+                <CardHeader className="flex flex-row justify-between items-center">
+                    <CardTitle className="font-headline text-xl text-primary">Students</CardTitle>
+                    <p className="text-sm text-muted-foreground">{students.length} students</p>
+                </CardHeader>
+                <CardContent className="space-y-1">
+                     {students.map(student => (
+                         <DialogTrigger asChild key={student.id}>
+                             <div className="flex items-center justify-between p-2 rounded-lg hover:bg-secondary cursor-pointer">
+                                <div className="flex items-center gap-4">
+                                    <Avatar className="w-10 h-10">
+                                        <AvatarImage src={student.avatar} data-ai-hint="person portrait" />
+                                        <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <p className="font-medium">{student.name}</p>
+                                </div>
+                                {role === 'teacher' && <Button variant="ghost" size="icon" className="invisible group-hover:visible"><MoreVertical className="w-4 h-4" /></Button>}
+                            </div>
+                         </DialogTrigger>
+                    ))}
+                </CardContent>
+            </Card>
+             <StudentPerformanceDialog student={students[0]} assignments={allAssignments} />
+        </Dialog>
+    )
+}
+
+
 export default function LearningPage() {
   const [role, setRole] = React.useState<Role>('teacher');
 
@@ -241,42 +294,7 @@ export default function LearningPage() {
                 </Card>
             </TabsContent>
             <TabsContent value="people" className="mt-6">
-                 <Card>
-                    <CardHeader>
-                        <CardTitle className="font-headline text-xl text-primary">Teachers</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        {allTeachers.slice(0, 2).map(teacher => (
-                             <div key={teacher.id} className="flex items-center gap-4">
-                                <Avatar className="w-10 h-10">
-                                    <AvatarImage src={teacher.avatar} data-ai-hint="person portrait"/>
-                                    <AvatarFallback>{teacher.name.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                <p className="font-medium">{teacher.name}</p>
-                            </div>
-                        ))}
-                    </CardContent>
-                </Card>
-                 <Card className="mt-6">
-                    <CardHeader className="flex flex-row justify-between items-center">
-                        <CardTitle className="font-headline text-xl text-primary">Students</CardTitle>
-                        <p className="text-sm text-muted-foreground">{students.length} students</p>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                         {students.map(student => (
-                             <div key={student.id} className="flex items-center justify-between">
-                                <div className="flex items-center gap-4">
-                                    <Avatar className="w-10 h-10">
-                                        <AvatarImage src={student.avatar} data-ai-hint="person portrait" />
-                                        <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
-                                    </Avatar>
-                                    <p className="font-medium">{student.name}</p>
-                                </div>
-                                {role === 'teacher' && <Button variant="ghost" size="icon"><MoreVertical className="w-4 h-4" /></Button>}
-                            </div>
-                        ))}
-                    </CardContent>
-                </Card>
+                <PeopleTab role={role} />
             </TabsContent>
              <TabsContent value="grades" className="mt-6">
                 <GradesTab />
