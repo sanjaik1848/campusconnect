@@ -16,6 +16,7 @@ import { ProjectLogo } from "@/components/icons/project-logo";
 import { Separator } from "@/components/ui/separator";
 import { NotificationBell } from "@/components/dashboard/notification-bell";
 import { useNotifications } from "@/hooks/use-notifications";
+import { SessionProvider } from '@/hooks/use-session';
 
 export default function DashboardLayout({
   children,
@@ -32,41 +33,43 @@ export default function DashboardLayout({
   }, []);
 
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <div className="flex items-center gap-2 p-2">
-            <ProjectLogo className="w-8 h-8 text-primary" />
-            <span className="font-headline text-xl truncate">Campus Connect</span>
-          </div>
-          <Separator />
-        </SidebarHeader>
-        <SidebarContent>
-          {/* The DashboardNav is now rendered on both server and client. */}
-          <DashboardNav />
-        </SidebarContent>
-        <SidebarFooter>
-          {/* Can add footer items here if needed */}
-        </SidebarFooter>
-      </Sidebar>
-      <div className="flex flex-col w-full">
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 sm:px-6">
-          <SidebarTrigger className="md:hidden" />
-          <div className="flex-1">
-            {/* Breadcrumbs or page title could go here */}
-          </div>
-          {/* UserNav and NotificationBell can remain client-side to prevent hydration issues */}
-          {isClient && (
-            <>
-              <NotificationBell />
-              <UserNav />
-            </>
-          )}
-        </header>
-        <main className="flex-1 p-4 sm:px-6 sm:py-6 relative">
-          {isClient ? children : null}
-        </main>
-      </div>
-    </SidebarProvider>
+    <SessionProvider>
+      <SidebarProvider>
+        <Sidebar>
+          <SidebarHeader>
+            <div className="flex items-center gap-2 p-2">
+              <ProjectLogo className="w-8 h-8 text-primary" />
+              <span className="font-headline text-xl truncate">Campus Connect</span>
+            </div>
+            <Separator />
+          </SidebarHeader>
+          <SidebarContent>
+            {/* The DashboardNav is now rendered on both server and client. */}
+            <DashboardNav />
+          </SidebarContent>
+          <SidebarFooter>
+            {/* Can add footer items here if needed */}
+          </SidebarFooter>
+        </Sidebar>
+        <div className="flex flex-col w-full">
+          <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 sm:px-6">
+            <SidebarTrigger className="md:hidden" />
+            <div className="flex-1">
+              {/* Breadcrumbs or page title could go here */}
+            </div>
+            {/* UserNav and NotificationBell can remain client-side to prevent hydration issues */}
+            {isClient && (
+              <>
+                <NotificationBell />
+                <UserNav />
+              </>
+            )}
+          </header>
+          <main className="flex-1 p-4 sm:px-6 sm:py-6 relative">
+            {isClient ? children : null}
+          </main>
+        </div>
+      </SidebarProvider>
+    </SessionProvider>
   );
 }

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
+import { useSession } from "@/hooks/use-session";
 
 const GoogleIcon = () => (
     <svg className="w-4 h-4 mr-2" viewBox="0 0 48 48">
@@ -23,7 +24,8 @@ const GoogleIcon = () => (
 export default function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
-  const [email, setEmail] = React.useState("student@campus.edu");
+  const { setRole } = useSession();
+  const [email, setEmail] = React.useState("teacher@campus.edu");
   const [password, setPassword] = React.useState("password");
   const [isLoading, setIsLoading] = React.useState(false);
 
@@ -33,17 +35,22 @@ export default function LoginForm() {
     // Mock login behavior
     setTimeout(() => {
         let route = '';
+        let role: 'student' | 'teacher' | 'admin' | null = null;
         if (password === "password") {
             if (email.startsWith('student')) {
                 route = '/student';
+                role = 'student';
             } else if (email.startsWith('teacher')) {
                 route = '/teacher';
+                role = 'teacher';
             } else if (email.startsWith('admin')) {
                 route = '/admin';
+                role = 'admin';
             }
         }
         
-        if (route) {
+        if (route && role) {
+            setRole(role);
             router.push(route);
         } else {
              toast({
@@ -72,7 +79,7 @@ export default function LoginForm() {
                 <Input
                 id="email"
                 type="email"
-                placeholder="student@campus.edu"
+                placeholder="student@, teacher@, or admin@"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required

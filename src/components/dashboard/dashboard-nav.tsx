@@ -24,6 +24,7 @@ import {
   FileClock,
   LineChart,
 } from "lucide-react";
+import { useSession } from "@/hooks/use-session";
 
 const studentNavItems = [
     { href: "/student", label: "Dashboard", icon: LayoutDashboard },
@@ -61,7 +62,7 @@ const adminNavItems = [
 
 export function DashboardNav() {
   const pathname = usePathname();
-  const role = pathname.split("/")[1] || "student";
+  const { role } = useSession();
 
   let navItems = studentNavItems;
   if (role === 'teacher') {
@@ -77,7 +78,7 @@ export function DashboardNav() {
         <SidebarMenuItem key={item.href}>
           <Link href={item.href} className="w-full">
             <SidebarMenuButton
-              isActive={pathname.startsWith(item.href) && (item.href !== '/student' || pathname === '/student')}
+              isActive={pathname === item.href}
               tooltip={item.label}
             >
               <item.icon />
