@@ -29,6 +29,7 @@ const studentNavItems = [
     { href: "/student", label: "Dashboard", icon: LayoutDashboard },
     { href: "/staff", label: "Find Staff", icon: Users },
     { href: "/events", label: "Events", icon: Megaphone },
+    { href: "/student/analytics", label: "Analytics", icon: LineChart },
     { href: "/appointments", label: "Appointments", icon: Calendar },
     { href: "/meetings", label: "Meetings", icon: Video },
     { href: "/attendance", label: "Attendance", icon: UserCheck },
@@ -76,7 +77,7 @@ export function DashboardNav() {
         <SidebarMenuItem key={item.href}>
           <Link href={item.href} className="w-full">
             <SidebarMenuButton
-              isActive={pathname === item.href}
+              isActive={pathname.startsWith(item.href) && (item.href !== '/student' || pathname === '/student')}
               tooltip={item.label}
             >
               <item.icon />
