@@ -13,7 +13,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, TrendingDown, TrendingRight, AlertTriangle, ShieldCheck, CheckCircle, Lightbulb } from "lucide-react";
+import { TrendingUp, TrendingDown, ArrowRight, AlertTriangle, ShieldCheck, CheckCircle, Lightbulb } from "lucide-react";
 
 type StudentAttendanceReportProps = {
   report: AnalyzeAttendanceOutput;
@@ -47,7 +47,7 @@ const trendConfig = {
         text: "Declining"
     },
     stable: {
-        icon: TrendingRight,
+        icon: ArrowRight,
         text: "Stable"
     }
 }
