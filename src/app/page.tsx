@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import LoginForm from '@/components/auth/login-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { CampusConnectLogo } from '@/components/icons/campus-connect-logo';
+import { ProjectLogo } from '@/components/icons/project-logo';
 
 function Footer() {
   const [year, setYear] = useState(new Date().getFullYear());
@@ -16,7 +16,7 @@ function Footer() {
 
   return (
     <footer className="mt-8 text-center text-sm text-muted-foreground">
-      © {year} CampusConnect. All rights reserved.
+      © {year} Automated Student Attendance System. All rights reserved.
     </footer>
   );
 }
@@ -36,9 +36,9 @@ export default function Home() {
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4">
-            <CampusConnectLogo className="h-16 w-16 text-primary" />
+            <ProjectLogo className="h-16 w-16 text-primary" />
           </div>
-          <CardTitle className="font-headline text-3xl">CampusConnect</CardTitle>
+          <CardTitle className="font-headline text-3xl">Automated Student Attendance System</CardTitle>
           <CardDescription>Sign in to your account</CardDescription>
         </CardHeader>
         <CardContent>

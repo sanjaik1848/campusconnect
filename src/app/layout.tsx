@@ -8,8 +8,8 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' });
 
 export const metadata: Metadata = {
-  title: 'CampusConnect',
-  description: 'A modern campus management application.',
+  title: 'Automated Student Attendance System',
+  description: 'Automated Student Attendance Monitoring and Analytics System for College',
 };
 
 export default function RootLayout({

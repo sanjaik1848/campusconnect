@@ -1,4 +1,4 @@
-# Firebase Studio
+# Automated Student Attendance Monitoring and Analytics System for College
 
 This is a NextJS starter in Firebase Studio.
 

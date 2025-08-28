@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/sidebar";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { UserNav } from "@/components/dashboard/user-nav";
-import { CampusConnectLogo } from "@/components/icons/campus-connect-logo";
+import { ProjectLogo } from "@/components/icons/project-logo";
 import { Separator } from "@/components/ui/separator";
 import { NotificationBell } from "@/components/dashboard/notification-bell";
 import { useNotifications } from "@/hooks/use-notifications";
@@ -36,8 +36,8 @@ export default function DashboardLayout({
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
-            <CampusConnectLogo className="w-8 h-8 text-primary" />
-            <span className="font-headline text-xl">CampusConnect</span>
+            <ProjectLogo className="w-8 h-8 text-primary" />
+            <span className="font-headline text-xl truncate">Attendance System</span>
           </div>
           <Separator />
         </SidebarHeader>
