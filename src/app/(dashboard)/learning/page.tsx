@@ -2,6 +2,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   Card,
   CardContent,
@@ -24,13 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { posts, assignments as allAssignments, students, teachers as allTeachers, Post, Assignment, Student } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Users, ClipboardList, Send, Paperclip, FileUp, MoreVertical, MessageSquare, Award } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { StudentPerformanceDialog } from "@/components/dashboard/student/student-performance-dialog";
+import { BookOpen, Users, ClipboardList, Send, Paperclip, FileUp, MoreVertical, MessageSquare } from "lucide-react";
 
 type Role = "student" | "teacher";
 
@@ -179,7 +174,7 @@ const GradesTab = () => {
                                                     type="number"
                                                     placeholder="-"
                                                     className="text-center"
-                                                    value={assignment.grades[student.id] ?? ''}
+                                                    value={assignment.grades[student.id] || ''}
                                                     onChange={(e) => handleGradeChange(student.id, assignment.id, e.target.value)}
                                                     max={assignment.totalMarks}
                                                     min={0}
@@ -200,7 +195,7 @@ const GradesTab = () => {
 
 const PeopleTab = ({role}: {role: Role}) => {
     return (
-        <Dialog>
+        <div>
             <Card>
                 <CardHeader>
                     <CardTitle className="font-headline text-xl text-primary">Teachers</CardTitle>
@@ -224,8 +219,8 @@ const PeopleTab = ({role}: {role: Role}) => {
                 </CardHeader>
                 <CardContent className="space-y-1">
                      {students.map(student => (
-                         <DialogTrigger asChild key={student.id}>
-                             <div className="flex items-center justify-between p-2 rounded-lg hover:bg-secondary cursor-pointer">
+                        <Link href="/student-performance" key={student.id} className="block group">
+                            <div className="flex items-center justify-between p-2 rounded-lg hover:bg-secondary cursor-pointer">
                                 <div className="flex items-center gap-4">
                                     <Avatar className="w-10 h-10">
                                         <AvatarImage src={student.avatar} data-ai-hint="person portrait" />
@@ -235,12 +230,11 @@ const PeopleTab = ({role}: {role: Role}) => {
                                 </div>
                                 {role === 'teacher' && <Button variant="ghost" size="icon" className="invisible group-hover:visible"><MoreVertical className="w-4 h-4" /></Button>}
                             </div>
-                         </DialogTrigger>
+                        </Link>
                     ))}
                 </CardContent>
             </Card>
-             <StudentPerformanceDialog student={students[0]} assignments={allAssignments} />
-        </Dialog>
+        </div>
     )
 }
 

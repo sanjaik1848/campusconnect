@@ -22,6 +22,7 @@ import {
   Megaphone,
   UserCog,
   FileClock,
+  LineChart,
 } from "lucide-react";
 
 const studentNavItems = [
@@ -41,6 +42,7 @@ const teacherNavItems = [
     { href: "/appointments", label: "Appointments", icon: Calendar },
     { href: "/meetings", label: "Meetings", icon: Video },
     { href: "/learning", label: "Learning", icon: BookOpen },
+    { href: "/student-performance", label: "Performance", icon: LineChart },
     { href: "/status", label: "Update Status", icon: UserCog },
     { href: "/attendance-log", label: "Attendance Log", icon: FileClock },
 ];
@@ -49,6 +51,7 @@ const adminNavItems = [
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
     { href: "/staff", label: "Find Staff", icon: Users },
     { href: "/events", label: "Events", icon: Megaphone },
+    { href: "/student-performance", label: "Performance", icon: LineChart },
     { href: "/class-management", label: "Classes", icon: ClipboardList },
     { href: "/calendar", label: "Semester Calendar", icon: CalendarDays },
     { href: "/timetable", label: "Timetable", icon: Calendar },
