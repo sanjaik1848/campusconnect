@@ -39,7 +39,7 @@ export default function Home() {
             <ProjectLogo className="h-16 w-16 text-primary" />
           </div>
           <CardTitle className="font-headline text-3xl">Campus Connect</CardTitle>
-          <CardDescription>Sign in to your account</CardDescription>
+          <CardDescription>Select your role to sign in</CardDescription>
         </CardHeader>
         <CardContent>
           {isClient && <LoginForm />}

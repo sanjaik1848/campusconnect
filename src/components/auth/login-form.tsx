@@ -4,29 +4,17 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
-
-const GoogleIcon = () => (
-    <svg className="w-4 h-4 mr-2" viewBox="0 0 48 48">
-        <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"></path>
-        <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"></path>
-        <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"></path>
-        <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.574l6.19,5.238C42.022,35.533,44,30.228,44,24C44,22.659,43.862,21.35,43.611,20.083z"></path>
-    </svg>
-);
-
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 export default function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
   const { setRole } = useSession();
-  const [email, setEmail] = React.useState("teacher@campus.edu");
-  const [password, setPassword] = React.useState("password");
+  const [selectedRole, setSelectedRole] = React.useState<'student' | 'teacher' | 'admin'>("student");
   const [isLoading, setIsLoading] = React.useState(false);
 
   const handleLogin = (e: React.FormEvent) => {
@@ -35,87 +23,57 @@ export default function LoginForm() {
     // Mock login behavior
     setTimeout(() => {
         let route = '';
-        let role: 'student' | 'teacher' | 'admin' | null = null;
-        if (password === "password") {
-            if (email.startsWith('student')) {
-                route = '/student';
-                role = 'student';
-            } else if (email.startsWith('teacher')) {
-                route = '/teacher';
-                role = 'teacher';
-            } else if (email.startsWith('admin')) {
-                route = '/admin';
-                role = 'admin';
-            }
-        }
-        
-        if (route && role) {
-            setRole(role);
+        if (selectedRole) {
+            route = `/${selectedRole}`;
+            setRole(selectedRole);
             router.push(route);
         } else {
              toast({
                 variant: "destructive",
                 title: "Login Failed",
-                description: "Invalid email or password.",
+                description: "Please select a role to continue.",
             });
         }
         setIsLoading(false);
-    }, 1000);
+    }, 500);
   };
 
-  const handleGoogleSignIn = () => {
-    // Mock Google sign in
-    toast({
-        title: "Coming Soon!",
-        description: "Google Sign-In will be implemented soon.",
-    })
-  }
-
   return (
-    <div className="grid gap-6">
-        <form onSubmit={handleLogin} className="grid gap-4">
-            <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                id="email"
-                type="email"
-                placeholder="student@, teacher@, or admin@"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                />
-                 <p className="text-xs text-muted-foreground">Hint: Use student@, teacher@, or admin@</p>
+    <form onSubmit={handleLogin} className="grid gap-6">
+        <RadioGroup defaultValue="student" onValueChange={(value) => setSelectedRole(value as any)} className="grid grid-cols-3 gap-4">
+            <div>
+                <RadioGroupItem value="student" id="student" className="peer sr-only" />
+                <Label
+                htmlFor="student"
+                className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                >
+                Student
+                </Label>
             </div>
-            <div className="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <Input 
-                    id="password" 
-                    type="password" 
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required 
-                />
-                 <p className="text-xs text-muted-foreground">Hint: The password is `password`</p>
+             <div>
+                <RadioGroupItem value="teacher" id="teacher" className="peer sr-only" />
+                <Label
+                htmlFor="teacher"
+                className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                >
+                Teacher
+                </Label>
             </div>
-            <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading && <Loader2 className="animate-spin mr-2" />}
-                Sign In
-            </Button>
-        </form>
-         <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
+             <div>
+                <RadioGroupItem value="admin" id="admin" className="peer sr-only" />
+                <Label
+                htmlFor="admin"
+                className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                >
+                Admin
+                </Label>
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">
-                Or continue with
-                </span>
-            </div>
-        </div>
-         <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
-            <GoogleIcon />
-            Google
+        </RadioGroup>
+
+        <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading && <Loader2 className="animate-spin mr-2" />}
+            Sign In as {selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1)}
         </Button>
-    </div>
+    </form>
   );
 }
