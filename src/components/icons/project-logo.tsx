@@ -12,7 +12,7 @@ export function ProjectLogo(props: SVGProps<SVGSVGElement>) {
       strokeLinejoin="round"
       {...props}
     >
-      <title>Automated Student Attendance System Logo</title>
+      <title>Campus Connect Logo</title>
       <path d="M12 2a10 10 0 1 0 10 10" />
       <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
       <path d="M12 12a10 10 0 0 0-9.94 9.5" />

@@ -37,7 +37,7 @@ export default function DashboardLayout({
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
             <ProjectLogo className="w-8 h-8 text-primary" />
-            <span className="font-headline text-xl truncate">Attendance System</span>
+            <span className="font-headline text-xl truncate">Campus Connect</span>
           </div>
           <Separator />
         </SidebarHeader>

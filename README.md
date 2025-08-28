@@ -1,4 +1,4 @@
-# Automated Student Attendance Monitoring and Analytics System for College
+# Campus Connect
 
 This is a NextJS starter in Firebase Studio.
 

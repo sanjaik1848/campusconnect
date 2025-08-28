@@ -16,7 +16,7 @@ function Footer() {
 
   return (
     <footer className="mt-8 text-center text-sm text-muted-foreground">
-      © {year} Automated Student Attendance System. All rights reserved.
+      © {year} Campus Connect. All rights reserved.
     </footer>
   );
 }
@@ -38,7 +38,7 @@ export default function Home() {
           <div className="mx-auto mb-4">
             <ProjectLogo className="h-16 w-16 text-primary" />
           </div>
-          <CardTitle className="font-headline text-3xl">Automated Student Attendance System</CardTitle>
+          <CardTitle className="font-headline text-3xl">Campus Connect</CardTitle>
           <CardDescription>Sign in to your account</CardDescription>
         </CardHeader>
         <CardContent>
