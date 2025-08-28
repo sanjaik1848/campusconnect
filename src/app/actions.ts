@@ -4,9 +4,10 @@
 import { validateAttendance, ValidateAttendanceInput } from '@/ai/flows/validate-attendance';
 import { departmentAssistant, DepartmentAssistantInput, DepartmentAssistantOutput } from '@/ai/flows/department-assistant-flow';
 import { generateTimetable } from '@/ai/flows/generate-timetable-flow';
+import { analyzeAttendance, AnalyzeAttendanceInput, AnalyzeAttendanceOutput } from '@/ai/flows/analyze-attendance-flow';
 import type { GenerateTimetableInput, GenerateTimetableOutput } from '@/ai/schemas';
 import { headers } from 'next/headers';
-import { courses, teachers, departments, notifications, classrooms, assignments, studentDetails, campusZones } from '@/lib/data';
+import { courses, teachers, departments, notifications, classrooms, assignments, studentDetails, campusZones, mockStudentAttendanceLogs } from '@/lib/data';
 
 type CheckAttendanceInput = {
   photoDataUri: string;
@@ -142,6 +143,25 @@ export async function generateTimetableAction(input: GenerateTimetableInput): Pr
     const result = await generateTimetable(input);
     return result;
 }
+
+export async function analyzeAttendanceAction(studentId: string): Promise<AnalyzeAttendanceOutput> {
+    // In a real app, you would fetch all this data from your database based on the studentId.
+    // For this demo, we'll use mocked data.
+    const input: AnalyzeAttendanceInput = {
+        studentName: studentDetails.name,
+        studentId: 's1',
+        course: studentDetails.class,
+        semester: studentDetails.semester,
+        attendanceLogs: mockStudentAttendanceLogs,
+        totalSessions: 100, // Mocked total sessions for the semester so far
+        thresholdPercentage: 75,
+        classAveragePercentage: 88, // Mocked class average
+    };
+
+    const result = await analyzeAttendance(input);
+    return result;
+}
+
 
 export async function getPublicIpAddress(): Promise<{ ip: string | null }> {
     try {

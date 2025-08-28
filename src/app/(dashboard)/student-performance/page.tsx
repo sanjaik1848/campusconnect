@@ -1,6 +1,7 @@
 
 "use client"
 
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -20,10 +21,32 @@ import {
   CartesianGrid,
 } from "recharts";
 import { students, assignments } from "@/lib/data";
+import { Button } from "@/components/ui/button";
+import { Bot, Loader2 } from "lucide-react";
+import { analyzeAttendanceAction } from "@/app/actions";
+import { StudentAttendanceReport } from "@/components/dashboard/student/student-attendance-report";
+import type { AnalyzeAttendanceOutput } from "@/ai/flows/analyze-attendance-flow";
 
 export default function StudentPerformancePage() {
+  const [report, setReport] = useState<AnalyzeAttendanceOutput | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
   const student = students[0]; // For demonstration, we'll use the first student
   if (!student) return null;
+
+  const handleGenerateReport = async () => {
+    setIsLoading(true);
+    setReport(null);
+    try {
+      const result = await analyzeAttendanceAction(student.id);
+      setReport(result);
+    } catch (error) {
+      console.error("Failed to generate attendance report:", error);
+      // You could show a toast notification here
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const studentAssignments = assignments.filter(
     (a) => a.grades[student.id] !== undefined
@@ -58,12 +81,15 @@ export default function StudentPerformancePage() {
               {student.name}
             </h1>
             <p className="text-muted-foreground">
-              An overview of this student's academic performance.
+              An overview of this student's academic performance and attendance.
             </p>
           </div>
         </div>
       <Card>
-        <CardContent className="pt-6">
+        <CardHeader>
+            <CardTitle>Assignment Performance</CardTitle>
+        </CardHeader>
+        <CardContent>
            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="md:col-span-1 space-y-4">
                    <div className="p-4 bg-secondary rounded-lg text-center">
@@ -71,7 +97,7 @@ export default function StudentPerformancePage() {
                       <p className="text-4xl font-bold text-primary">{overallPercentage}%</p>
                    </div>
                    <div className="p-4 bg-secondary rounded-lg text-center">
-                        <p className="text-sm text-muted-foreground">Attendance</p>
+                        <p className="text-sm text-muted-foreground">Overall Attendance</p>
                         <p className="text-4xl font-bold">{student.attendance}%</p>
                    </div>
                 </div>
@@ -90,6 +116,36 @@ export default function StudentPerformancePage() {
                 </div>
               </div>
         </CardContent>
+      </Card>
+
+      <Card>
+         <CardHeader>
+            <CardTitle>AI Attendance Analytics</CardTitle>
+            <CardDescription>Generate a detailed report on the student's attendance patterns, risks, and trends.</CardDescription>
+        </CardHeader>
+         <CardContent>
+             <Button onClick={handleGenerateReport} disabled={isLoading}>
+                {isLoading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                    <Bot className="mr-2 h-4 w-4" />
+                )}
+                Generate AI Attendance Report
+             </Button>
+
+            {isLoading && (
+                <div className="mt-6 text-center text-muted-foreground">
+                    <p>The AI is analyzing the attendance data... Please wait a moment.</p>
+                </div>
+            )}
+            
+            {report && (
+                <div className="mt-6">
+                    <StudentAttendanceReport report={report} />
+                </div>
+            )}
+
+         </CardContent>
       </Card>
     </div>
   );

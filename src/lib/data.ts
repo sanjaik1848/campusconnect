@@ -46,7 +46,7 @@ export type Student = {
 }
 
 export const students: Student[] = [
-    { id: 's1', name: 'Alex Johnson', avatar: 'https://placehold.co/100x100.png', attendance: 92 },
+    { id: 's1', name: 'Alex Johnson', avatar: 'https://placehold.co/100x100.png', attendance: 85 },
     { id: 's2', name: 'Maria Garcia', avatar: 'https://placehold.co/100x100.png', attendance: 85 },
     { id: 's3', name: 'Sam Wilson', avatar: 'https://placehold.co/100x100.png', attendance: 71 },
     { id: 's4', name: 'John Doe', avatar: 'https://placehold.co/100x100.png', attendance: 95 },
@@ -235,6 +235,7 @@ export const courses: Course[] = [
 
 export const studentDetails = {
   name: "Alex Johnson",
+  id: "s1",
   department: "Computer Science & Engineering",
   class: "2nd Year, Section A",
   semester: "4th Semester",
@@ -293,4 +294,24 @@ export const events: Event[] = [
         createdBy: 'Prof. Samuel Carter',
         image: 'https://placehold.co/600x400.png'
     },
+];
+
+export const mockStudentAttendanceLogs = [
+    { date: '2024-03-01', subject: 'CS101', status: 'present' },
+    { date: '2024-03-02', subject: 'PHY203', status: 'present' },
+    { date: '2024-03-03', subject: 'LIT310', status: 'present' },
+    { date: '2024-03-04', subject: 'CS101', status: 'absent' },
+    { date: '2024-03-05', subject: 'PHY203', status: 'present' },
+    { date: '2024-03-06', subject: 'LIT310', status: 'present' },
+    { date: '2024-03-07', subject: 'CS101', status: 'present' },
+    { date: '2024-03-08', subject: 'PHY203', status: 'late' },
+    { date: '2024-03-09', subject: 'LIT310', status: 'present' },
+    { date: '2024-03-10', subject: 'CS101', status: 'present' },
+    // ... more recent data
+    { date: '2024-05-15', subject: 'CS101', status: 'present' },
+    { date: '2024-05-16', subject: 'PHY203', status: 'present' },
+    { date: '2024-05-17', subject: 'LIT310', status: 'absent' },
+    { date: '2024-05-18', subject: 'CS101', status: 'absent' },
+    { date: '2024-05-19', subject: 'PHY203', status: 'present' },
+    { date: '2024-05-20', subject: 'LIT310', status: 'late' },
 ];
