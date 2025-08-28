@@ -147,8 +147,8 @@ export function TimetableGeneratorWidget() {
                 <Input
                   id={`hours-${input.id}`}
                   type="number"
-                  value={input.hours}
-                  onChange={(e) => handleCourseChange(input.id, 'hours', parseInt(e.target.value, 10))}
+                  value={input.hours || ''}
+                  onChange={(e) => handleCourseChange(input.id, 'hours', parseInt(e.target.value) || 0)}
                   min="1"
                   max="10"
                 />
