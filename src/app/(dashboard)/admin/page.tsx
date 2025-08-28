@@ -2,6 +2,7 @@
 import { StaffFinderWidget } from "@/components/dashboard/staff-finder-widget";
 import { AttendanceOverviewWidget } from "@/components/dashboard/admin/attendance-overview-widget";
 import { CircularWidget } from "@/components/dashboard/admin/circular-widget";
+import { StudentAnalyticsWidget } from "@/components/dashboard/admin/student-analytics-widget";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,8 @@ export default function AdminDashboard() {
         </div>
       </div>
       
+       <StudentAnalyticsWidget />
+
        <Card>
         <CardHeader>
           <CardTitle>Manage Campus Events</CardTitle>
