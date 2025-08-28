@@ -96,12 +96,14 @@ export type Assignment = {
   topic: string;
   dueDate: string;
   status: "Pending" | "Submitted" | "Graded";
+  totalMarks: number;
+  grades: { [studentId: string]: number | undefined };
 };
 
 export const assignments: Assignment[] = [
-  { id: "a1", title: "Problem Set 3", topic: "Kinematics", dueDate: "2024-05-20", status: "Graded" },
-  { id: "a2", title: "Linked List Implementation", topic: "Data Structures", dueDate: "2024-06-05", status: "Pending" },
-  { id: "a3", title: "Essay on Modernism", topic: "Literary Analysis", dueDate: "2024-05-18", status: "Submitted" },
+  { id: "a1", title: "Problem Set 3", topic: "Kinematics", dueDate: "2024-05-20", status: "Graded", totalMarks: 100, grades: { 's1': 85, 's2': 92, 's3': 78, 's4': 88 } },
+  { id: "a2", title: "Linked List Implementation", topic: "Data Structures", dueDate: "2024-06-05", status: "Pending", totalMarks: 100, grades: { 's1': 95, 's2': 88 } },
+  { id: "a3", title: "Essay on Modernism", topic: "Literary Analysis", dueDate: "2024-05-18", status: "Submitted", totalMarks: 50, grades: {} },
 ];
 
 

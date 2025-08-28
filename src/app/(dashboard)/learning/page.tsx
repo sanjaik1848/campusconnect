@@ -9,13 +9,22 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { posts, assignments, students, teachers as allTeachers, Post, Assignment } from "@/lib/data";
+import { posts, assignments as allAssignments, students, teachers as allTeachers, Post, Assignment } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Users, ClipboardList, Send, Paperclip, FileUp, MoreVertical, MessageSquare } from "lucide-react";
+import { BookOpen, Users, ClipboardList, Send, Paperclip, FileUp, MoreVertical, MessageSquare, Award } from "lucide-react";
 
 type Role = "student" | "teacher";
 
@@ -104,6 +113,85 @@ const CreatePostWidget = () => (
     </Card>
 )
 
+const GradesTab = () => {
+    const [assignments, setAssignments] = React.useState(allAssignments);
+
+    const handleGradeChange = (studentId: string, assignmentId: string, value: string) => {
+        const newAssignments = assignments.map(assignment => {
+            if (assignment.id === assignmentId) {
+                const newGrades = { ...assignment.grades, [studentId]: value === '' ? undefined : Number(value) };
+                return { ...assignment, grades: newGrades };
+            }
+            return assignment;
+        });
+        setAssignments(newAssignments);
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Gradebook</CardTitle>
+                <CardDescription>Enter and view grades for all students and assignments.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="overflow-x-auto">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="w-[250px] sticky left-0 bg-background">Student Name</TableHead>
+                                {assignments.map(assignment => (
+                                    <TableHead key={assignment.id} className="text-center">
+                                        <div className="flex flex-col">
+                                            <span>{assignment.title}</span>
+                                            <span className="text-xs font-normal text-muted-foreground"> (out of {assignment.totalMarks})</span>
+                                        </div>
+                                    </TableHead>
+                                ))}
+                                <TableHead className="text-right">Overall</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {students.map(student => {
+                                let totalMarks = 0;
+                                let totalPossibleMarks = 0;
+
+                                assignments.forEach(a => {
+                                    if (a.grades[student.id] !== undefined) {
+                                        totalMarks += a.grades[student.id]!;
+                                        totalPossibleMarks += a.totalMarks;
+                                    }
+                                });
+
+                                const overallPercentage = totalPossibleMarks > 0 ? ((totalMarks / totalPossibleMarks) * 100).toFixed(1) : 'N/A';
+
+                                return (
+                                    <TableRow key={student.id}>
+                                        <TableCell className="font-medium sticky left-0 bg-background">{student.name}</TableCell>
+                                        {assignments.map(assignment => (
+                                            <TableCell key={assignment.id} className="w-[150px]">
+                                                <Input
+                                                    type="number"
+                                                    placeholder="-"
+                                                    className="text-center"
+                                                    value={assignment.grades[student.id] ?? ''}
+                                                    onChange={(e) => handleGradeChange(student.id, assignment.id, e.target.value)}
+                                                    max={assignment.totalMarks}
+                                                    min={0}
+                                                />
+                                            </TableCell>
+                                        ))}
+                                        <TableCell className="text-right font-medium">{overallPercentage}%</TableCell>
+                                    </TableRow>
+                                )
+                            })}
+                        </TableBody>
+                    </Table>
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
+
 export default function LearningPage() {
   const [role, setRole] = React.useState<Role>('teacher');
 
@@ -123,6 +211,7 @@ export default function LearningPage() {
                 <TabsTrigger value="stream">Stream</TabsTrigger>
                 <TabsTrigger value="classwork">Classwork</TabsTrigger>
                 <TabsTrigger value="people">People</TabsTrigger>
+                {role === 'teacher' && <TabsTrigger value="grades">Grades</TabsTrigger>}
             </TabsList>
             <TabsContent value="stream" className="mt-6 space-y-6">
                 {role === 'teacher' && <CreatePostWidget />}
@@ -134,7 +223,7 @@ export default function LearningPage() {
                         <CardTitle className="flex items-center gap-2"><ClipboardList className="w-5 h-5" /> All Assignments</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        {assignments.map(assignment => (
+                        {allAssignments.map(assignment => (
                             <div key={assignment.id} className="flex items-center justify-between p-3 hover:bg-secondary rounded-lg">
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-primary/10 text-primary rounded-full">
@@ -188,6 +277,9 @@ export default function LearningPage() {
                         ))}
                     </CardContent>
                 </Card>
+            </TabsContent>
+             <TabsContent value="grades" className="mt-6">
+                <GradesTab />
             </TabsContent>
         </Tabs>
     </div>
