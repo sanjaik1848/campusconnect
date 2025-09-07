@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
-import { CalendarDays, Brush, Square, Circle } from "lucide-react";
+import { CalendarDays, Brush, Square } from "lucide-react";
 import type { DateRange, DayClickEventHandler, SelectRangeEventHandler } from "react-day-picker";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -58,12 +58,6 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const handleDayClick: DayClickEventHandler = (day, { holiday, exam }) => {
     if (!isAdmin) return;
 
-    // Do not handle single day clicks when a range is actively being selected
-    if (range?.from && !range.to) return;
-    
-    // Clear range selection when a single day is clicked
-    setRange(undefined);
-
     const dayStart = startOfDay(day);
     
     let updatedHolidays = [...holidays];
@@ -83,6 +77,8 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
 
     setHolidays(updatedHolidays);
     setExamDays(updatedExamDays);
+    // Clear range selection when a single day is clicked
+    setRange(undefined);
   };
   
   const handleRangeSelect: SelectRangeEventHandler = (selectedRange) => {
@@ -186,14 +182,15 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
       <CardContent className="flex flex-col md:flex-row justify-center p-0">
         <div className="p-4 sm:p-6 flex justify-center">
             <Calendar
-                mode={isAdmin ? 'range' : 'default'}
+                mode="range"
                 selected={isAdmin ? range : [...holidays, ...examDays]}
                 onSelect={isAdmin ? handleRangeSelect : undefined}
                 onDayClick={isAdmin ? handleDayClick : undefined}
                 modifiers={modifiers}
                 modifiersStyles={modifiersStyles}
                 className="rounded-md border"
-                numberOfMonths={isAdmin ? 2 : 3}
+                numberOfMonths={2}
+                disabled={!isAdmin && ((date) => true)}
             />
         </div>
 
