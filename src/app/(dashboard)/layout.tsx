@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -66,7 +65,7 @@ export default function DashboardLayout({
             )}
           </header>
           <main className="flex-1 p-4 sm:px-6 sm:py-6 relative">
-            {isClient ? children : null}
+            {children}
           </main>
         </div>
       </SidebarProvider>

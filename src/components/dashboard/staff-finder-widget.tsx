@@ -58,22 +58,22 @@ const StaffDetailsView = ({ teacher, onBack }: { teacher: Teacher, onBack: () =>
              <Button variant="ghost" onClick={onBack}>
                 <ArrowLeft className="mr-2 h-4 w-4" /> Back to Staff List
             </Button>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="md:col-span-1 space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-1 space-y-4">
                     <Card>
                         <CardHeader>
-                            <div className="flex items-center gap-4">
+                            <div className="flex flex-col items-center sm:flex-row sm:items-start gap-4">
                                 <Avatar className="w-16 h-16">
                                     <AvatarImage src={teacher.avatar} alt={teacher.name} data-ai-hint="person portrait" />
                                     <AvatarFallback>{teacher.name.charAt(0)}</AvatarFallback>
                                 </Avatar>
-                                <div>
+                                <div className="text-center sm:text-left">
                                     <CardTitle className="text-xl">{teacher.name}</CardTitle>
                                     <CardDescription>{teacher.subject}</CardDescription>
                                 </div>
                             </div>
                         </CardHeader>
-                        <CardContent className="space-y-2">
+                        <CardContent className="space-y-2 text-center sm:text-left">
                              <div>
                                 <p className="text-sm font-medium">Status</p>
                                 <Badge variant={statusVariant[teacher.status]}>{teacher.status}</Badge>
@@ -85,7 +85,7 @@ const StaffDetailsView = ({ teacher, onBack }: { teacher: Teacher, onBack: () =>
                         </CardContent>
                     </Card>
                 </div>
-                <div className="md:col-span-2">
+                <div className="lg:col-span-2 min-h-[400px]">
                     <Card className="h-full">
                         <CardContent className="p-2 h-full">
                             <DynamicMap 
@@ -203,7 +203,7 @@ export function StaffFinderWidget() {
             <TableRow>
               <TableHead>Teacher</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Location</TableHead>
+              <TableHead className="hidden sm:table-cell">Location</TableHead>
               {isAdmin && <TableHead className="text-right">Admin Actions</TableHead>}
             </TableRow>
           </TableHeader>
@@ -230,7 +230,7 @@ export function StaffFinderWidget() {
                 <TableCell>
                   <Badge variant={statusVariant[teacher.status]}>{teacher.status}</Badge>
                 </TableCell>
-                <TableCell>{teacher.location}</TableCell>
+                <TableCell className="hidden sm:table-cell">{teacher.location}</TableCell>
                 {isAdmin && (
                   <TableCell className="text-right">
                     {!hodIds.includes(teacher.id) && (

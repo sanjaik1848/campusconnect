@@ -72,7 +72,7 @@ const StudentPerformanceDetails = ({ student, onBack }: { student: Student, onBa
         <Button variant="ghost" onClick={onBack}>
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to Search
         </Button>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
             <Avatar className="w-20 h-20">
                 <AvatarImage src={student.avatar} data-ai-hint="person portrait" />
                 <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
@@ -91,8 +91,8 @@ const StudentPerformanceDetails = ({ student, onBack }: { student: Student, onBa
                 <CardTitle>Assignment Performance</CardTitle>
             </CardHeader>
             <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="md:col-span-1 space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="lg:col-span-1 space-y-4">
                     <div className="p-4 bg-secondary rounded-lg text-center">
                         <p className="text-sm text-muted-foreground">Overall Grade</p>
                         <p className="text-4xl font-bold text-primary">{overallPercentage}%</p>
@@ -102,7 +102,7 @@ const StudentPerformanceDetails = ({ student, onBack }: { student: Student, onBa
                             <p className="text-4xl font-bold">{student.attendance}%</p>
                     </div>
                     </div>
-                    <div className="md:col-span-2">
+                    <div className="lg:col-span-2">
                         <h4 className="font-semibold mb-2">Assignment Scores</h4>
                         <ResponsiveContainer width="100%" height={250}>
                             <BarChart data={chartData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
@@ -208,4 +208,3 @@ export default function StudentPerformancePage() {
     </div>
   );
 }
-

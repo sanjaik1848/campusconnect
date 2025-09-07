@@ -40,7 +40,7 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={handleLogin} className="grid gap-6">
-        <RadioGroup defaultValue="student" onValueChange={(value) => setSelectedRole(value as any)} className="grid grid-cols-3 gap-4">
+        <RadioGroup defaultValue="student" onValueChange={(value) => setSelectedRole(value as any)} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
                 <RadioGroupItem value="student" id="student" className="peer sr-only" />
                 <Label

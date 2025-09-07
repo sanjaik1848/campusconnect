@@ -109,8 +109,8 @@ export function TimetableGeneratorWidget() {
         <div className="space-y-4 mb-6">
           <h3 className="font-semibold">Course & Teacher Assignments</h3>
           {courseInputs.map((input, index) => (
-            <div key={input.id} className="flex flex-col md:flex-row gap-4 items-end p-3 bg-secondary/50 rounded-lg">
-              <div className="flex-1 w-full">
+            <div key={input.id} className="flex flex-col md:flex-row gap-2 items-end p-3 bg-secondary/50 rounded-lg">
+              <div className="flex-1 w-full space-y-1">
                 <Label htmlFor={`course-${input.id}`}>Course</Label>
                 <Select
                   value={input.courseCode}
@@ -126,7 +126,7 @@ export function TimetableGeneratorWidget() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="flex-1 w-full">
+              <div className="flex-1 w-full space-y-1">
                 <Label htmlFor={`teacher-${input.id}`}>Teacher</Label>
                 <Select
                   value={input.teacherId}
@@ -142,7 +142,7 @@ export function TimetableGeneratorWidget() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="w-full md:w-32">
+              <div className="w-full md:w-32 space-y-1">
                 <Label htmlFor={`hours-${input.id}`}>Hours/Week</Label>
                 <Input
                   id={`hours-${input.id}`}

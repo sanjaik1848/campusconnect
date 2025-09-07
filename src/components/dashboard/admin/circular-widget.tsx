@@ -53,7 +53,7 @@ export function CircularWidget() {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="audience">Target Audience</Label>
               <Select value={audience} onValueChange={setAudience}>
@@ -116,7 +116,7 @@ export function CircularWidget() {
              <p className="text-xs text-muted-foreground mt-1">You can attach an image or PDF file.</p>
           </div>
 
-          <Button className="w-full md:w-auto">
+          <Button className="w-full sm:w-auto">
             <Send className="w-4 h-4 mr-2" />
             Send Circular
           </Button>
