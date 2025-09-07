@@ -10,58 +10,50 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
-import { CalendarDays, Check } from "lucide-react";
-import type { DateRange, DayClickEventHandler, DayPicker } from "react-day-picker";
-
-type EventType = "working" | "holiday" | "exam";
-
-type CalendarEvent = {
-  date: Date;
-  type: EventType;
-};
+import { CalendarDays } from "lucide-react";
+import type { DayClickEventHandler } from "react-day-picker";
 
 type SemesterCalendarWidgetProps = {
     role: 'admin' | 'student' | 'teacher';
 }
 
-const initialEvents: CalendarEvent[] = [
-    // Add some default events for demonstration
-    ...[3, 4, 5, 6, 7].map(day => ({ date: new Date(2024, 5, day), type: 'exam' as EventType })),
-    { date: new Date(2024, 5, 10), type: 'holiday' },
+// Static exam days for demonstration
+const examDays: Date[] = [
+    ...[3, 4, 5, 6, 7].map(day => new Date(2024, 5, day)),
+];
+
+// Initial holidays for demonstration
+const initialHolidays: Date[] = [
+    new Date(2024, 5, 10),
 ];
 
 
 export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
-  const [events, setEvents] = useState<CalendarEvent[]>(initialEvents);
+  const [holidays, setHolidays] = useState<Date[]>(initialHolidays);
 
   const handleDayClick: DayClickEventHandler = (day, modifiers) => {
+    // Only admins can edit, and they cannot edit exam days
     if (role !== 'admin' || modifiers.disabled || modifiers.exam) return;
 
-    setEvents(prevEvents => {
-        const existingEventIndex = prevEvents.findIndex(
-            (e) => e.date.toDateString() === day.toDateString() && e.type === 'holiday'
+    setHolidays(currentHolidays => {
+        const existingHolidayIndex = currentHolidays.findIndex(
+            (holidayDate) => holidayDate.toDateString() === day.toDateString()
         );
 
-        if (existingEventIndex > -1) {
-            // If it's a holiday, remove it to make it a working day
-             return prevEvents.filter((_, index) => index !== existingEventIndex);
+        if (existingHolidayIndex > -1) {
+            // If it's already a holiday, remove it (make it a working day)
+             return currentHolidays.filter((_, index) => index !== existingHolidayIndex);
         } else {
              // If it's a working day, add it as a holiday
-             return [...prevEvents, { date: day, type: 'holiday' }];
+             return [...currentHolidays, day];
         }
     });
   };
-
-  const holidays = events
-    .filter((e) => e.type === "holiday")
-    .map(e => e.date);
-  const examDays = events
-    .filter((e) => e.type === "exam")
-    .map(e => e.date);
   
   const modifiers = {
     holiday: holidays,
     exam: examDays,
+    disabled: role !== 'admin' ? (date: Date) => true : examDays,
   };
 
   const modifiersStyles = {
@@ -85,25 +77,24 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
         </CardTitle>
         <CardDescription>
             {role === 'admin' 
-                ? "Click a date to mark it as a holiday. Exam dates must be managed separately."
+                ? "Click a date to mark it as a holiday. Exam dates are fixed."
                 : "View the academic calendar for the current semester."
             }
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid grid-cols-1 gap-6 justify-center">
+      <CardContent className="flex justify-center">
         <Calendar
             mode="multiple"
             modifiers={modifiers}
             modifiersStyles={modifiersStyles}
-            className="rounded-md border self-center"
+            className="rounded-md border"
             numberOfMonths={role === 'admin' ? 2 : 3}
             onDayClick={handleDayClick}
-            disabled={role !== 'admin' ? { before: new Date(0,0,0) } : modifiers.exam}
             footer={
-                <div className="flex items-center gap-4 text-sm p-4 border-t">
+                <div className="flex items-center justify-center gap-4 text-sm p-4 border-t mt-4">
                     <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-primary" /> Exam Day</span>
-                    <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-muted border" /> Holiday</span>
                     <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-background border" /> Working Day</span>
+                     <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-muted border" /> Holiday</span>
                 </div>
             }
           />
