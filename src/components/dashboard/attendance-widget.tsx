@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { UserCheck, Camera, MapPin, Loader2, CheckCircle, XCircle, Wifi } from "lucide-react";
+import { UserCheck, Camera, MapPin, Loader2, CheckCircle, XCircle, Wifi, Hourglass } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -32,10 +32,16 @@ export function AttendanceWidget() {
   const [isLoading, setIsLoading] = useState(false);
   const [attendanceStatus, setAttendanceStatus] = useState<"pending" | "marked" | "failed">("pending");
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean>(true);
+  const [isClient, setIsClient] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
 
   useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isClient) return;
     // Get location
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -55,7 +61,7 @@ export function AttendanceWidget() {
     };
     fetchIp();
 
-  }, []);
+  }, [isClient]);
 
   useEffect(() => {
     if (!isDialogOpen) {
@@ -188,6 +194,14 @@ export function AttendanceWidget() {
   };
   
   const getStatusContent = () => {
+    if (!isClient) {
+        return (
+             <div className="flex items-center gap-2 text-muted-foreground">
+                <Hourglass className="w-5 h-5 animate-spin" />
+                <span>Initializing...</span>
+             </div>
+        )
+    }
     switch(attendanceStatus) {
       case 'marked':
         return (
@@ -230,7 +244,7 @@ export function AttendanceWidget() {
         </div>
       </CardHeader>
       <CardContent>
-        {locationError && !location && <p className="text-sm text-destructive mb-4">{locationError}</p>}
+        {isClient && locationError && !location && <p className="text-sm text-destructive mb-4">{locationError}</p>}
         {getStatusContent()}
         <p className="text-xs text-muted-foreground mt-4 text-center">You can only mark attendance during scheduled class hours.</p>
       </CardContent>
