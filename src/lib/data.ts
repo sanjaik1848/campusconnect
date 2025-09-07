@@ -1,4 +1,9 @@
 
+export type Coordinates = {
+    lat: number;
+    lng: number;
+}
+
 export type TeacherScheduleEntry = {
     day: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday';
     startTime: string; // "HH:MM"
@@ -15,6 +20,7 @@ export type Teacher = {
   location: string;
   schedule?: TeacherScheduleEntry[];
   defaultLocation: string;
+  coordinates: Coordinates;
 };
 
 export const teachers: Teacher[] = [
@@ -26,6 +32,7 @@ export const teachers: Teacher[] = [
     status: "In Office",
     location: "Office 101, Science Hall",
     defaultLocation: "Office 101, Science Hall",
+    coordinates: { lat: 10.9392, lng: 76.9358 },
   },
   {
     id: "t2",
@@ -35,6 +42,11 @@ export const teachers: Teacher[] = [
     status: "In Office",
     location: "Office 214, Tech Building",
     defaultLocation: "Office 214, Tech Building",
+    coordinates: { lat: 10.9385, lng: 76.9368 },
+     schedule: [
+      { day: 'Wednesday', startTime: '09:00', endTime: '10:00', classroomId: 'cr2' },
+      { day: 'Friday', startTime: '13:00', endTime: '14:00', classroomId: 'cr2' },
+    ]
   }
 ];
 
@@ -163,12 +175,13 @@ export type Classroom = {
   name: string;
   ipAddress: string;
   geofence?: string; // Format: "latitude,longitude,radius_in_meters"
+  coordinates?: Coordinates;
 };
 
 export const classrooms: Classroom[] = [
-    { id: 'cr1', name: 'Room 301, Science Hall', ipAddress: '172.16.58.100', geofence: '10.9390,76.9360,20' },
-    { id: 'cr2', name: 'Room 214, Tech Building', ipAddress: '172.16.58.189' },
-    { id: 'cr3', name: 'Room 105, Library Wing', ipAddress: '172.16.58.102' },
+    { id: 'cr1', name: 'Room 301, Science Hall', ipAddress: '172.16.58.100', geofence: '10.9390,76.9360,20', coordinates: { lat: 10.9390, lng: 76.9360 } },
+    { id: 'cr2', name: 'Room 214, Tech Building', ipAddress: '172.16.58.189', coordinates: { lat: 10.9386, lng: 76.9369 } },
+    { id: 'cr3', name: 'Room 105, Library Wing', ipAddress: '172.16.58.102', coordinates: { lat: 10.9395, lng: 76.9355 } },
 ];
 
 export type CampusZone = {

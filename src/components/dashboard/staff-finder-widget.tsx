@@ -20,7 +20,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { teachers as initialTeachers, Teacher, departments, classrooms } from "@/lib/data";
-import { MapPin, UserPlus, Crown } from "lucide-react";
+import { MapPin, UserPlus, Crown, ArrowLeft } from "lucide-react";
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -40,8 +40,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useStaffLocation } from '@/hooks/use-staff-location';
+import { DynamicMap } from './dynamic-map';
 
 const statusVariant: { [key in Teacher["status"]]: "default" | "secondary" | "destructive" | "outline" } = {
   "In Class": "default",
@@ -50,13 +51,69 @@ const statusVariant: { [key in Teacher["status"]]: "default" | "secondary" | "de
   "Unavailable": "destructive",
 };
 
+
+const StaffDetailsView = ({ teacher, onBack }: { teacher: Teacher, onBack: () => void }) => {
+    return (
+        <div className="space-y-4">
+             <Button variant="ghost" onClick={onBack}>
+                <ArrowLeft className="mr-2 h-4 w-4" /> Back to Staff List
+            </Button>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="md:col-span-1 space-y-4">
+                    <Card>
+                        <CardHeader>
+                            <div className="flex items-center gap-4">
+                                <Avatar className="w-16 h-16">
+                                    <AvatarImage src={teacher.avatar} alt={teacher.name} data-ai-hint="person portrait" />
+                                    <AvatarFallback>{teacher.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <div>
+                                    <CardTitle className="text-xl">{teacher.name}</CardTitle>
+                                    <CardDescription>{teacher.subject}</CardDescription>
+                                </div>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                             <div>
+                                <p className="text-sm font-medium">Status</p>
+                                <Badge variant={statusVariant[teacher.status]}>{teacher.status}</Badge>
+                             </div>
+                             <div>
+                                <p className="text-sm font-medium">Current Location</p>
+                                <p className="text-muted-foreground">{teacher.location}</p>
+                             </div>
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="md:col-span-2">
+                    <Card className="h-full">
+                        <CardContent className="p-2 h-full">
+                            <DynamicMap 
+                                key={teacher.id} 
+                                coordinates={teacher.coordinates} 
+                                zoom={18} 
+                                markerLabel={teacher.name} 
+                            />
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </div>
+    )
+}
+
 export function StaffFinderWidget() {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith('/admin');
   const [isDialogOpen, setDialogOpen] = useState(false);
+  const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
   const teachers = useStaffLocation(initialTeachers, classrooms);
 
   const hodIds = departments.map(d => d.hodId);
+
+  if (selectedTeacher) {
+    return <StaffDetailsView teacher={selectedTeacher} onBack={() => setSelectedTeacher(null)} />
+  }
 
   return (
     <Card>
@@ -65,7 +122,7 @@ export function StaffFinderWidget() {
           <CardTitle className="flex items-center gap-2 font-headline">
             <MapPin className="w-6 h-6" /> Staff Locations
           </CardTitle>
-          <CardDescription>Real-time status of faculty on campus based on their schedule.</CardDescription>
+          <CardDescription>Real-time status of faculty on campus. Click a staff member to see their location.</CardDescription>
         </div>
         {isAdmin && (
           <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
@@ -152,7 +209,7 @@ export function StaffFinderWidget() {
           </TableHeader>
           <TableBody>
             {teachers.map((teacher) => (
-              <TableRow key={teacher.id}>
+              <TableRow key={teacher.id} onClick={() => setSelectedTeacher(teacher)} className="cursor-pointer">
                 <TableCell>
                   <div className="flex items-center gap-3">
                     <Avatar>

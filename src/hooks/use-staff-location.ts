@@ -13,6 +13,16 @@ export function useStaffLocation(initialTeachers: Teacher[], classrooms: Classro
   useEffect(() => {
     const updateLocations = () => {
       const now = new Date();
+      // Forcing the time to be within a scheduled slot for demonstration purposes.
+      // In a real app, you would remove this and just use new Date().
+      const DEMO_DAY = 'Wednesday';
+      const DEMO_TIME = '09:30';
+      const [demoHour, demoMinute] = DEMO_TIME.split(':').map(Number);
+      now.setHours(demoHour, demoMinute, 0, 0);
+      // A trick to set the day to Wednesday for the demo
+      now.setDate(now.getDate() + (daysOfWeek.indexOf(DEMO_DAY) - now.getDay()));
+
+
       const currentDayName = daysOfWeek[now.getDay()];
       const currentTime = now.getHours() * 60 + now.getMinutes(); // Current time in minutes from midnight
       
@@ -28,6 +38,7 @@ export function useStaffLocation(initialTeachers: Teacher[], classrooms: Classro
                 ...teacher,
                 status: "Unavailable",
                 location: "Off Campus",
+                coordinates: { lat: 10.939, lng: 76.936 }, // A default campus coordinate
             };
         }
 
@@ -54,6 +65,7 @@ export function useStaffLocation(initialTeachers: Teacher[], classrooms: Classro
             ...teacher,
             status: "In Class",
             location: classroom ? classroom.name : "Unknown Classroom",
+            coordinates: classroom?.coordinates || teacher.coordinates,
           };
         } else {
           // Revert to default status and location if not in a scheduled class during working hours
@@ -61,6 +73,7 @@ export function useStaffLocation(initialTeachers: Teacher[], classrooms: Classro
             ...teacher,
             status: teacher.status === 'In Class' ? 'In Office' : teacher.status, // Avoid keeping 'In Class' status
             location: teacher.defaultLocation,
+            coordinates: teacher.coordinates, // Revert to default office coordinates
           };
         }
       });
