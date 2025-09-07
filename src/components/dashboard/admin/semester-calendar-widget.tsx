@@ -35,23 +35,18 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const [events, setEvents] = useState<CalendarEvent[]>(initialEvents);
 
   const handleDayClick: DayClickEventHandler = (day, modifiers) => {
-    if (role !== 'admin' || modifiers.exam) return; // Don't allow changing exam days by click
+    if (role !== 'admin' || modifiers.disabled || modifiers.exam) return;
 
     setEvents(prevEvents => {
         const existingEventIndex = prevEvents.findIndex(
-            e => e.date.toDateString() === day.toDateString()
+            (e) => e.date.toDateString() === day.toDateString()
         );
 
         if (existingEventIndex > -1) {
-            const existingEvent = prevEvents[existingEventIndex];
-            // If it's a holiday, remove it (back to working day)
-            if (existingEvent.type === 'holiday') {
-                return prevEvents.filter((_, index) => index !== existingEventIndex);
-            }
-            // Other event types (like 'exam') are not changed by click
-            return prevEvents;
+            // If it's a holiday, remove it to make it a working day
+             return prevEvents.filter((_, index) => index !== existingEventIndex);
         } else {
-             // If it's a working day (no event), add it as a holiday
+             // If it's a working day, add it as a holiday
              return [...prevEvents, { date: day, type: 'holiday' }];
         }
     });
@@ -103,7 +98,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
             className="rounded-md border self-center"
             numberOfMonths={role === 'admin' ? 2 : 3}
             onDayClick={handleDayClick}
-            disabled={role !== 'admin' ? { before: new Date(0,0,0) } : undefined}
+            disabled={role !== 'admin' ? { before: new Date(0,0,0) } : modifiers.exam}
             footer={
                 <div className="flex items-center gap-4 text-sm p-4 border-t">
                     <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-primary" /> Exam Day</span>
