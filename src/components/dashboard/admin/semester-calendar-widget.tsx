@@ -38,35 +38,38 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const [range, setRange] = useState<DateRange | undefined>();
 
   const handleDayClick: DayClickEventHandler = (day, modifiers) => {
-    if (role !== 'admin' || modifiers.disabled || range) return;
+    if (role !== 'admin' || modifiers.disabled) return;
+
+    // Do not process single clicks if a range is being selected
+    if (range && range.from && !range.to) {
+        return;
+    }
 
     const dayStart = startOfDay(day);
 
     let newHolidays = [...holidays];
     let newExamDays = [...examDays];
 
-    // Remove from both lists first to handle toggling off.
-    const isHoliday = holidays.some(d => isSameDay(d, dayStart));
-    const isExam = examDays.some(d => isSameDay(d, dayStart));
-    
-    newHolidays = holidays.filter(d => !isSameDay(d, dayStart));
-    newExamDays = examDays.filter(d => !isSameDay(d, dayStart));
-    
-    if (editMode === 'holiday') {
-      // If it wasn't a holiday before, add it. Otherwise, it's already removed (toggled off).
-      if (!isHoliday) {
-        newHolidays.push(dayStart);
-      }
-    } else if (editMode === 'exam') {
-      // If it wasn't an exam day before, add it.
-      if (!isExam) {
-        newExamDays.push(dayStart);
-      }
-    }
-    // If editMode is 'working', we just need to remove it from the lists, which we've already done.
+    // Remove from both lists first to handle toggling off or changing type.
+    newHolidays = newHolidays.filter(d => !isSameDay(d, dayStart));
+    newExamDays = newExamDays.filter(d => !isSameDay(d, dayStart));
 
+    const wasHoliday = holidays.some(d => isSameDay(d, dayStart));
+    const wasExam = examDays.some(d => isSameDay(d, dayStart));
+
+    if (editMode === 'holiday') {
+        // If it wasn't a holiday before, add it.
+        if (!wasHoliday) newHolidays.push(dayStart);
+    } else if (editMode === 'exam') {
+        // If it wasn't an exam day before, add it.
+        if (!wasExam) newExamDays.push(dayStart);
+    }
+    // If editMode is 'working', we just need to remove it, which is already done.
+    
     setHolidays(newHolidays);
     setExamDays(newExamDays);
+    // Reset range after a single click action
+    setRange(undefined);
   };
 
   const handleApplyToRange = () => {
@@ -85,9 +88,9 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
 
     // Now, add the days in range to the correct list based on the edit mode
     if (editMode === 'holiday') {
-        updatedHolidays.push(...daysInRange);
+        updatedHolidays.push(...daysInRange.map(d => startOfDay(d)));
     } else if (editMode === 'exam') {
-        updatedExamDays.push(...daysInRange);
+        updatedExamDays.push(...daysInRange.map(d => startOfDay(d)));
     }
     // If mode is 'working', we've already removed them, so we're done.
 
