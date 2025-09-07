@@ -231,7 +231,7 @@ export function AttendanceWidget() {
       </CardHeader>
       <CardContent>
         {locationError && !location && <p className="text-sm text-destructive mb-4">{locationError}</p>}
-        getStatusContent()}
+        {getStatusContent()}
         <p className="text-xs text-muted-foreground mt-4 text-center">You can only mark attendance during scheduled class hours.</p>
       </CardContent>
 
