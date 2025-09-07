@@ -25,10 +25,10 @@ type EditMode = 'holiday' | 'exam' | 'working';
 
 // Static initial dates for demonstration
 const initialExamDays: Date[] = [
-    ...[3, 4, 5, 6, 7].map(day => new Date(2024, 5, day)), // June 3-7, 2024
+    ...[3, 4, 5, 6, 7].map(day => startOfDay(new Date(2024, 5, day))), // June 3-7, 2024
 ];
 const initialHolidays: Date[] = [
-    new Date(2024, 5, 10), // June 10, 2024
+    startOfDay(new Date(2024, 5, 10)), // June 10, 2024
 ];
 
 export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
@@ -53,12 +53,13 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
     updatedExamDays = updatedExamDays.filter(d => !isSameDay(d, dayStart));
     
     // Add to the correct list based on the current edit mode
-    if (editMode === 'holiday') {
+    // We only add if it wasn't already in the list for that mode
+    if (editMode === 'holiday' && !modifiers.holiday) {
         updatedHolidays.push(dayStart);
-    } else if (editMode === 'exam') {
+    } else if (editMode === 'exam' && !modifiers.exam) {
         updatedExamDays.push(dayStart);
     }
-    // If editMode is 'working', the day is simply removed from both lists.
+    // If editMode is 'working', the day is simply removed from both lists (which we already did).
 
     setHolidays(updatedHolidays);
     setExamDays(updatedExamDays);
@@ -77,10 +78,14 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
 
     // Now, add the days in the range to the correct list based on the edit mode
     if (editMode === 'holiday') {
-        // Use Set to ensure uniqueness before spreading
-        updatedHolidays = [...new Set([...updatedHolidays, ...daysInRange])];
+        const holidaySet = new Set(updatedHolidays.map(d => d.getTime()));
+        daysInRange.forEach(day => holidaySet.add(day.getTime()));
+        updatedHolidays = Array.from(holidaySet).map(time => new Date(time));
+
     } else if (editMode === 'exam') {
-        updatedExamDays = [...new Set([...updatedExamDays, ...daysInRange])];
+        const examSet = new Set(updatedExamDays.map(d => d.getTime()));
+        daysInRange.forEach(day => examSet.add(day.getTime()));
+        updatedExamDays = Array.from(examSet).map(time => new Date(time));
     }
     // If mode is 'working', we've already removed them from both lists.
 
@@ -124,7 +129,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
                 <RadioGroupItem value="exam" id="r-exam" />
                 <Label htmlFor="r-exam">Mark as Exam Day</Label>
             </div>
-             <div className="flex items-center spacex-2">
+             <div className="flex items-center space-x-2">
                 <RadioGroupItem value="working" id="r-working" />
                 <Label htmlFor="r-working">Set as Working Day</Label>
             </div>
@@ -152,7 +157,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
             <Calendar
                 mode={isAdmin ? "range" : "multiple"}
                 selected={isAdmin ? range : [...holidays, ...examDays]}
-                onSelect={isAdmin ? setRange as DayPickerRangeProps['onSelect'] : undefined}
+                onSelect={isAdmin ? setRange : undefined}
                 onDayClick={isAdmin ? handleDayClick : undefined}
                 modifiers={modifiers}
                 modifiersStyles={modifiersStyles}
