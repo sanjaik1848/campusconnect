@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -40,7 +39,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const handleDayClick: DayClickEventHandler = (day, modifiers) => {
     if (role !== 'admin' || modifiers.disabled) return;
 
-    // Do not process single clicks if a range is being selected
+    // Do not process single clicks if a range is being selected to avoid conflict
     if (range && range.from && !range.to) {
         return;
     }
@@ -50,12 +49,13 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
     let newHolidays = [...holidays];
     let newExamDays = [...examDays];
 
+    // Check if the day is already marked
+    const wasHoliday = holidays.some(d => isSameDay(d, dayStart));
+    const wasExam = examDays.some(d => isSameDay(d, dayStart));
+
     // Remove from both lists first to handle toggling off or changing type.
     newHolidays = newHolidays.filter(d => !isSameDay(d, dayStart));
     newExamDays = newExamDays.filter(d => !isSameDay(d, dayStart));
-
-    const wasHoliday = holidays.some(d => isSameDay(d, dayStart));
-    const wasExam = examDays.some(d => isSameDay(d, dayStart));
 
     if (editMode === 'holiday') {
         // If it wasn't a holiday before, add it.
@@ -168,7 +168,6 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
                 className="rounded-md border"
                 numberOfMonths={role === 'admin' ? 2 : 3}
                 onDayClick={role === 'admin' ? handleDayClick : undefined}
-                disabled={role !== 'admin' ? () => true : undefined}
             />
         </div>
 
