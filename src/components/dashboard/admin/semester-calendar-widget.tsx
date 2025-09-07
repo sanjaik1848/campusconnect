@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -10,12 +9,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
-import { CalendarDays, Brush } from "lucide-react";
-import type { DayClickEventHandler, DateRange, DayPickerRangeProps } from "react-day-picker";
+import { CalendarDays, Brush, Info } from "lucide-react";
+import type { DayClickEventHandler, DateRange } from "react-day-picker";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { eachDayOfInterval, isSameDay, startOfDay } from "date-fns";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 type SemesterCalendarWidgetProps = {
     role: 'admin' | 'student' | 'teacher';
@@ -42,13 +42,14 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const handleDayClick: DayClickEventHandler = (day, modifiers) => {
     if (!isAdmin) return;
 
+    // Single-day click logic
     const dayStart = startOfDay(day);
     
     // Create new arrays for state update
     let updatedHolidays = [...holidays];
     let updatedExamDays = [...examDays];
 
-    // Remove the clicked day from both lists first
+    // Remove the clicked day from both lists first to handle "Set as Working Day"
     updatedHolidays = updatedHolidays.filter(d => !isSameDay(d, dayStart));
     updatedExamDays = updatedExamDays.filter(d => !isSameDay(d, dayStart));
     
@@ -113,14 +114,16 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
 
   const AdminControls = () => (
      <div className="p-4 border-t md:border-t-0 md:border-l flex flex-col gap-4">
-        <div className="flex items-center gap-2">
-            <Brush className="w-5 h-5 text-primary" />
-            <h3 className="font-semibold">Editing Tools</h3>
+        <div className="space-y-2">
+            <div className="flex items-center gap-2">
+                <Brush className="w-5 h-5 text-primary" />
+                <h3 className="font-semibold">Editing Tools</h3>
+            </div>
+            <p className="text-xs text-muted-foreground">
+                Select a mode, then click a day or select a date range to apply changes.
+            </p>
         </div>
-        <p className="text-xs text-muted-foreground">
-            Select a mode, then click a day or select a date range to apply changes.
-        </p>
-        <RadioGroup value={editMode} onValueChange={(value) => setEditMode(value as EditMode)}>
+        <RadioGroup value={editMode} onValueChange={(value) => setEditMode(value as EditMode)} className="space-y-2">
             <div className="flex items-center space-x-2">
                 <RadioGroupItem value="holiday" id="r-holiday" />
                 <Label htmlFor="r-holiday">Mark as Holiday</Label>
@@ -168,6 +171,26 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
 
         {isAdmin && <AdminControls />}
       </CardContent>
+       {!isAdmin && (
+        <CardContent>
+            <Alert>
+                <Info className="h-4 w-4" />
+                <AlertTitle>Calendar Key</AlertTitle>
+                <AlertDescription>
+                    <div className="flex flex-wrap gap-x-4 gap-y-2 mt-2">
+                        <div className="flex items-center gap-2">
+                            <div className="w-4 h-4 rounded-sm" style={modifiersStyles.exam}></div>
+                            <span className="text-sm">Exam Day</span>
+                        </div>
+                         <div className="flex items-center gap-2">
+                            <div className="w-4 h-4 rounded-sm" style={modifiersStyles.holiday}></div>
+                            <span className="text-sm">Holiday</span>
+                        </div>
+                    </div>
+                </AlertDescription>
+            </Alert>
+        </CardContent>
+      )}
     </Card>
   );
 }
