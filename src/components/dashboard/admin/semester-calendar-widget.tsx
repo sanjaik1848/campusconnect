@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -39,10 +38,14 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const handleDayClick: DayClickEventHandler = (day, modifiers) => {
     if (role !== 'admin' || modifiers.disabled) return;
 
+    // First, remove the clicked day from all lists to reset its state
     setHolidays(current => current.filter(d => !isSameDay(d, day)));
     setExamDays(current => current.filter(d => !isSameDay(d, day)));
 
+    // Then, add it to the correct list based on the current edit mode
     if (editMode === 'holiday') {
+        // If it was already a holiday, the filter above removed it, so we don't re-add.
+        // This is now handled by the 'working' mode.
         setHolidays(current => [...current, day]);
     } else if (editMode === 'exam') {
         setExamDays(current => [...current, day]);
@@ -110,12 +113,13 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
         <div className="p-4 sm:p-6">
             <Calendar
                 mode="multiple"
+                selected={[]} // We don't use the built-in selected state
                 modifiers={modifiers}
                 modifiersStyles={modifiersStyles}
                 className="rounded-md border"
                 numberOfMonths={role === 'admin' ? 2 : 3}
                 onDayClick={role === 'admin' ? handleDayClick : undefined}
-                disabled={role !== 'admin' ? () => true : undefined}
+                disabled={role !== 'admin' ? (date => true) : undefined}
                 footer={
                     <div className="flex items-center justify-center gap-4 text-sm p-4 border-t mt-4">
                         <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-sm bg-primary" /> Exam Day</span>
