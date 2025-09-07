@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -24,10 +25,10 @@ type EditMode = 'holiday' | 'exam' | 'working';
 
 // Static initial dates for demonstration
 const initialExamDays: Date[] = [
-    ...[3, 4, 5, 6, 7].map(day => new Date(2024, 5, day)),
+    ...[3, 4, 5, 6, 7].map(day => new Date(2024, 5, day)), // June 3-7, 2024
 ];
 const initialHolidays: Date[] = [
-    new Date(2024, 5, 10),
+    new Date(2024, 5, 10), // June 10, 2024
 ];
 
 export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
@@ -44,23 +45,29 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
     let newHolidays = holidays.filter(d => !isSameDay(d, day));
     let newExamDays = examDays.filter(d => !isSameDay(d, day));
 
-    // Then, add it to the correct list based on the current edit mode
-    if (editMode === 'holiday' && !modifiers.holiday) {
-        setHolidays([...newHolidays, day]);
-        setExamDays(newExamDays);
-    } else if (editMode === 'exam' && !modifiers.exam) {
-        setExamDays([...newExamDays, day]);
+    // Then, add it to the correct list based on the current edit mode, but only if it wasn't already in that list
+    if (editMode === 'holiday') {
+       if (!modifiers.holiday) {
+         setHolidays([...newHolidays, day]);
+       }
+       setExamDays(newExamDays);
+    } else if (editMode === 'exam') {
+       if (!modifiers.exam) {
+          setExamDays([...newExamDays, day]);
+       }
         setHolidays(newHolidays);
-    } else { // 'working' mode or un-marking
+    } else { // 'working' mode just removes it from any special list
         setHolidays(newHolidays);
         setExamDays(newExamDays);
     }
   };
 
   const handleApplyToRange = () => {
-    if (!range || !range.from || !range.to) return;
+    if (!range || !range.from) return;
     
-    const daysInRange = eachDayOfInterval({ start: range.from, end: range.to });
+    const start = range.from;
+    const end = range.to || range.from; // If no end date, range is a single day
+    const daysInRange = eachDayOfInterval({ start, end });
 
     let newHolidays = [...holidays];
     let newExamDays = [...examDays];
@@ -107,7 +114,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
             <h3 className="font-semibold">Editing Tools</h3>
         </div>
         <p className="text-xs text-muted-foreground">
-            Select a mode, then click a single date or select a date range and click "Apply to Range".
+            Select a mode below. Click a single day to apply it, or select a date range and click "Apply to Range".
         </p>
         <RadioGroup value={editMode} onValueChange={(value) => setEditMode(value as EditMode)}>
             <div className="flex items-center space-x-2">
@@ -136,7 +143,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
         </CardTitle>
         <CardDescription>
             {role === 'admin' 
-                ? "Select an edit mode and click a date to modify the calendar."
+                ? "Manage the academic calendar. Click dates to apply changes."
                 : "View the academic calendar for the current semester."
             }
         </CardDescription>
@@ -145,14 +152,14 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
         <div className="p-4 sm:p-6 flex justify-center">
             <Calendar
                 mode={role === 'admin' ? "range" : "multiple"}
-                selected={role === 'admin' ? range : undefined}
+                selected={role === 'admin' ? range : [...holidays, ...examDays]}
                 onSelect={role === 'admin' ? setRange : undefined}
                 modifiers={modifiers}
                 modifiersStyles={modifiersStyles}
                 className="rounded-md border"
                 numberOfMonths={role === 'admin' ? 2 : 3}
                 onDayClick={role === 'admin' ? handleDayClick : undefined}
-                disabled={role !== 'admin'}
+                disabled={role !== 'admin' && { before: new Date() }} // Disable past days for non-admins for clarity
             />
         </div>
 
