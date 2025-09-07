@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -10,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { CalendarDays, Brush } from "lucide-react";
-import type { DayClickEventHandler, DateRange, DayPickerRangeProps } from "react-day-picker";
+import type { DayClickEventHandler, DateRange, DayPickerRangeProps, DayPickerMultipleProps } from "react-day-picker";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -37,36 +38,31 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const [range, setRange] = useState<DateRange | undefined>();
 
   const handleDayClick: DayClickEventHandler = (day, modifiers) => {
-    // This function handles single-day clicks.
-    // It is only called if a range isn't being selected.
+    if (role !== 'admin') return;
+
     const dayStart = startOfDay(day);
     
-    // Clear the day from both lists first
-    let updatedHolidays = holidays.filter(d => !isSameDay(d, dayStart));
-    let updatedExamDays = examDays.filter(d => !isSameDay(d, dayStart));
-    
-    // Check if the day was already of the type we're trying to set.
-    // If so, it means we are toggling it OFF (to a working day).
-    const wasHoliday = holidays.some(d => isSameDay(d, dayStart));
-    const wasExam = examDays.some(d => isSameDay(d, dayStart));
+    setHolidays(currentHolidays => {
+        let updatedHolidays = currentHolidays.filter(d => !isSameDay(d, dayStart));
+        if (editMode === 'holiday' && !modifiers.holiday) {
+            updatedHolidays.push(dayStart);
+        }
+        return updatedHolidays;
+    });
 
-    if (editMode === 'holiday' && !wasHoliday) {
-        updatedHolidays.push(dayStart);
-    } else if (editMode === 'exam' && !wasExam) {
-        updatedExamDays.push(dayStart);
-    }
-    // If editMode is 'working', we just want to remove it, which we already did.
-    // If the day was already of the type we are editing, we also just remove it.
-
-    setHolidays(updatedHolidays);
-    setExamDays(updatedExamDays);
+    setExamDays(currentExamDays => {
+        let updatedExamDays = currentExamDays.filter(d => !isSameDay(d, dayStart));
+        if (editMode === 'exam' && !modifiers.exam) {
+            updatedExamDays.push(dayStart);
+        }
+        return updatedExamDays;
+    });
     
-    // Reset range selection after a single click action
     setRange(undefined);
   };
 
   const handleApplyToRange = () => {
-    if (!range || !range.from) return;
+    if (role !== 'admin' || !range || !range.from) return;
     
     const start = range.from;
     const end = range.to || range.from;
@@ -78,9 +74,9 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
 
     // Now, add the days in the range to the correct list based on the edit mode
     if (editMode === 'holiday') {
-        updatedHolidays = [...updatedHolidays, ...daysInRange];
+        updatedHolidays = [...new Set([...updatedHolidays, ...daysInRange])];
     } else if (editMode === 'exam') {
-        updatedExamDays = [...updatedExamDays, ...daysInRange];
+        updatedExamDays = [...new Set([...updatedExamDays, ...daysInRange])];
     }
     // If mode is 'working', we've already removed them from both lists.
 
@@ -158,6 +154,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
                 modifiersStyles={modifiersStyles}
                 className="rounded-md border"
                 numberOfMonths={role === 'admin' ? 2 : 3}
+                disabled={role !== 'admin' && { before: new Date(0) }}
             />
         </div>
 
