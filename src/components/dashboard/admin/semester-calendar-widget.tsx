@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { CalendarDays, Brush } from "lucide-react";
-import type { DayClickEventHandler, DateRange, DayPickerRangeProps, DayPickerMultipleProps } from "react-day-picker";
+import type { DayClickEventHandler, DateRange, DayPickerMultipleProps, DayPickerRangeProps } from "react-day-picker";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -42,23 +42,24 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
 
     const dayStart = startOfDay(day);
     
-    setHolidays(currentHolidays => {
-        let updatedHolidays = currentHolidays.filter(d => !isSameDay(d, dayStart));
-        if (editMode === 'holiday' && !modifiers.holiday) {
-            updatedHolidays.push(dayStart);
-        }
-        return updatedHolidays;
-    });
+    // Create new arrays for state update
+    let updatedHolidays = [...holidays];
+    let updatedExamDays = [...examDays];
 
-    setExamDays(currentExamDays => {
-        let updatedExamDays = currentExamDays.filter(d => !isSameDay(d, dayStart));
-        if (editMode === 'exam' && !modifiers.exam) {
-            updatedExamDays.push(dayStart);
-        }
-        return updatedExamDays;
-    });
+    // Remove the clicked day from both lists first
+    updatedHolidays = updatedHolidays.filter(d => !isSameDay(d, dayStart));
+    updatedExamDays = updatedExamDays.filter(d => !isSameDay(d, dayStart));
     
-    setRange(undefined);
+    // Add to the correct list based on the current edit mode
+    if (editMode === 'holiday') {
+        updatedHolidays.push(dayStart);
+    } else if (editMode === 'exam') {
+        updatedExamDays.push(dayStart);
+    }
+    // If editMode is 'working', the day is simply removed from both lists.
+
+    setHolidays(updatedHolidays);
+    setExamDays(updatedExamDays);
   };
 
   const handleApplyToRange = () => {
@@ -154,7 +155,6 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
                 modifiersStyles={modifiersStyles}
                 className="rounded-md border"
                 numberOfMonths={role === 'admin' ? 2 : 3}
-                disabled={role !== 'admin' && { before: new Date(0) }}
             />
         </div>
 
