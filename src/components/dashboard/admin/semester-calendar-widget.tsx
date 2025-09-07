@@ -39,10 +39,11 @@ type SemesterCalendarWidgetProps = {
 }
 
 function getDaysInRange(dateRange: DateRange): Date[] {
-    if (!dateRange.from || !dateRange.to) return [];
+    if (!dateRange.from) return [];
     const days = [];
+    const toDate = dateRange.to || dateRange.from;
     let currentDate = new Date(dateRange.from);
-    const endDate = new Date(dateRange.to);
+    const endDate = new Date(toDate);
     while (currentDate <= endDate) {
         days.push(new Date(currentDate));
         currentDate.setDate(currentDate.getDate() + 1);
@@ -57,7 +58,11 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
     to: addDays(new Date(), 5),
   });
   const [eventType, setEventType] = useState<EventType>("working");
-  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [events, setEvents] = useState<CalendarEvent[]>([
+    // Add some default events for demonstration
+    { range: { from: new Date(2024, 5, 3), to: new Date(2024, 5, 7) }, type: 'exam' },
+    { range: { from: new Date(2024, 5, 10) }, type: 'holiday' },
+  ]);
 
   const handleAddEvent = () => {
     if (range) {
@@ -172,7 +177,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
           <Calendar
             mode="multiple"
             modifiers={modifiers}
-            modifiersStyles={modifiersStyles}
+            modifiersClassNames={modifiersStyles}
             className="rounded-md border"
             numberOfMonths={role === 'admin' ? 2 : 3}
           />

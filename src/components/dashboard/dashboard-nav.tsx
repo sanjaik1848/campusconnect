@@ -35,6 +35,7 @@ const studentNavItems = [
     { href: "/meetings", label: "Meetings", icon: Video },
     { href: "/attendance", label: "Attendance", icon: UserCheck },
     { href: "/learning", label: "Learning", icon: BookOpen },
+    { href: "/calendar", label: "Semester Calendar", icon: CalendarDays },
 ];
 
 const teacherNavItems = [
@@ -47,6 +48,7 @@ const teacherNavItems = [
     { href: "/student-performance", label: "Performance", icon: LineChart },
     { href: "/status", label: "Update Status", icon: UserCog },
     { href: "/attendance-log", label: "Attendance Log", icon: FileClock },
+    { href: "/calendar", label: "Semester Calendar", icon: CalendarDays },
 ];
 
 const adminNavItems = [
