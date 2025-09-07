@@ -1,3 +1,4 @@
+
 "use client";
 
 import { SemesterCalendarWidget } from "@/components/dashboard/admin/semester-calendar-widget";
@@ -6,10 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CalendarPage() {
     const { role, isLoading } = useSession();
-    
-    // Display a loading skeleton while the session is being determined
-    // This ensures the widget doesn't default to a non-admin view before the role is confirmed.
-    if (isLoading || !role) {
+
+    if (isLoading) {
         return (
             <div className="space-y-4">
                 <Skeleton className="h-10 w-1/3" />
@@ -18,6 +17,9 @@ export default function CalendarPage() {
             </div>
         );
     }
+    
+    // Fallback to a default role if none is found, but ensure admin sees the correct view.
+    const userRole = role || 'student';
 
-    return <SemesterCalendarWidget role={role} />
+    return <SemesterCalendarWidget role={userRole} />
 }

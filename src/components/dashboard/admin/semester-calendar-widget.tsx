@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -24,10 +25,10 @@ type EditMode = 'holiday' | 'exam' | 'working';
 
 // Static initial dates for demonstration
 const initialExamDays: Date[] = [
-    ...[3, 4, 5, 6, 7].map(day => startOfDay(new Date(2024, 5, day))), // June 3-7, 2024
+    ...[3, 4, 5, 6, 7].map(day => startOfDay(new Date(2024, 6, day))), // July 3-7
 ];
 const initialHolidays: Date[] = [
-    startOfDay(new Date(2024, 5, 10)), // June 10, 2024
+    startOfDay(new Date(2024, 6, 10)), // July 10
 ];
 
 export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
@@ -41,6 +42,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const modifiers = {
     holiday: holidays,
     exam: examDays,
+    selected: range,
   };
 
   const modifiersStyles = {
@@ -57,6 +59,11 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
 
   const handleDayClick: DayClickEventHandler = (day, { holiday, exam }) => {
     if (!isAdmin) return;
+
+    // Do not process single clicks if a range is being selected
+    if (range && range.from && !range.to) {
+        return;
+    }
 
     const dayStart = startOfDay(day);
     
@@ -183,14 +190,13 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
         <div className="p-4 sm:p-6 flex justify-center">
             <Calendar
                 mode="range"
-                selected={isAdmin ? range : [...holidays, ...examDays]}
+                selected={isAdmin ? range : { from: undefined, to: undefined }}
                 onSelect={isAdmin ? handleRangeSelect : undefined}
                 onDayClick={isAdmin ? handleDayClick : undefined}
                 modifiers={modifiers}
                 modifiersStyles={modifiersStyles}
                 className="rounded-md border"
                 numberOfMonths={2}
-                disabled={!isAdmin && ((date) => true)}
             />
         </div>
 
