@@ -39,7 +39,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
 
     setEvents(prevEvents => {
         const existingEventIndex = prevEvents.findIndex(
-            (e) => e.date.toDateString() === day.toDateString()
+            (e) => e.date.toDateString() === day.toDateString() && e.type === 'holiday'
         );
 
         if (existingEventIndex > -1) {
@@ -94,7 +94,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
         <Calendar
             mode="multiple"
             modifiers={modifiers}
-            modifiersClassNames={modifiersStyles}
+            modifiersStyles={modifiersStyles}
             className="rounded-md border self-center"
             numberOfMonths={role === 'admin' ? 2 : 3}
             onDayClick={handleDayClick}
