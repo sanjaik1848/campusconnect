@@ -9,28 +9,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { CalendarDays, Check } from "lucide-react";
-import type { DateRange } from "react-day-picker";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { addDays, format } from "date-fns";
+import type { DateRange, DayClickEventHandler, DayPicker } from "react-day-picker";
 
 type EventType = "working" | "holiday" | "exam";
 
 type CalendarEvent = {
-  range: DateRange;
+  date: Date;
   type: EventType;
 };
 
@@ -38,59 +24,52 @@ type SemesterCalendarWidgetProps = {
     role: 'admin' | 'student' | 'teacher';
 }
 
-function getDaysInRange(dateRange: DateRange): Date[] {
-    if (!dateRange.from) return [];
-    const days = [];
-    const toDate = dateRange.to || dateRange.from;
-    let currentDate = new Date(dateRange.from);
-    const endDate = new Date(toDate);
-    while (currentDate <= endDate) {
-        days.push(new Date(currentDate));
-        currentDate.setDate(currentDate.getDate() + 1);
-    }
-    return days;
-}
+const initialEvents: CalendarEvent[] = [
+    // Add some default events for demonstration
+    ...[3, 4, 5, 6, 7].map(day => ({ date: new Date(2024, 5, day), type: 'exam' as EventType })),
+    { date: new Date(2024, 5, 10), type: 'holiday' },
+];
 
 
 export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
-  const [range, setRange] = useState<DateRange | undefined>({
-    from: new Date(),
-    to: addDays(new Date(), 5),
-  });
-  const [eventType, setEventType] = useState<EventType>("working");
-  const [events, setEvents] = useState<CalendarEvent[]>([
-    // Add some default events for demonstration
-    { range: { from: new Date(2024, 5, 3), to: new Date(2024, 5, 7) }, type: 'exam' },
-    { range: { from: new Date(2024, 5, 10) }, type: 'holiday' },
-  ]);
+  const [events, setEvents] = useState<CalendarEvent[]>(initialEvents);
 
-  const handleAddEvent = () => {
-    if (range) {
-      setEvents([...events, { range, type: eventType }]);
-    }
+  const handleDayClick: DayClickEventHandler = (day, modifiers) => {
+    if (role !== 'admin' || modifiers.exam) return; // Don't allow changing exam days by click
+
+    setEvents(prevEvents => {
+        const existingEventIndex = prevEvents.findIndex(
+            e => e.date.toDateString() === day.toDateString()
+        );
+
+        if (existingEventIndex > -1) {
+            const existingEvent = prevEvents[existingEventIndex];
+            // If it's a holiday, remove it (back to working day)
+            if (existingEvent.type === 'holiday') {
+                return prevEvents.filter((_, index) => index !== existingEventIndex);
+            }
+            // Other event types (like 'exam') are not changed by click
+            return prevEvents;
+        } else {
+             // If it's a working day (no event), add it as a holiday
+             return [...prevEvents, { date: day, type: 'holiday' }];
+        }
+    });
   };
 
-  const workingDays = events
-    .filter((e) => e.type === "working")
-    .flatMap((e) => getDaysInRange(e.range));
   const holidays = events
     .filter((e) => e.type === "holiday")
-    .flatMap((e) => getDaysInRange(e.range));
+    .map(e => e.date);
   const examDays = events
     .filter((e) => e.type === "exam")
-    .flatMap((e) => getDaysInRange(e.range));
+    .map(e => e.date);
   
   const modifiers = {
-    working: workingDays,
     holiday: holidays,
     exam: examDays,
   };
 
   const modifiersStyles = {
-    working: { 
-        color: 'hsl(var(--foreground))',
-        fontWeight: '500'
-    },
     holiday: { 
         textDecoration: 'line-through', 
         color: 'hsl(var(--muted-foreground))'
@@ -110,78 +89,29 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
           <CalendarDays className="w-6 h-6" /> Semester Calendar
         </CardTitle>
         <CardDescription>
-          View and manage the academic calendar for the current semester.
+            {role === 'admin' 
+                ? "Click a date to mark it as a holiday. Exam dates must be managed separately."
+                : "View the academic calendar for the current semester."
+            }
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid grid-cols-1 gap-6">
-        {role === 'admin' && (
-          <div className="space-y-4 p-4 border rounded-lg">
-            <h3 className="font-semibold text-lg">Calendar Controls</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-              <div className="grid gap-2">
-                <label>Date Range</label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant={"outline"}
-                      className="w-full justify-start text-left font-normal"
-                    >
-                      {range?.from ? (
-                        range.to ? (
-                          <>
-                            {format(range.from, "LLL dd, y")} -{" "}
-                            {format(range.to, "LLL dd, y")}
-                          </>
-                        ) : (
-                          format(range.from, "LLL dd, y")
-                        )
-                      ) : (
-                        <span>Pick a date</span>
-                      )}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      initialFocus
-                      mode="range"
-                      defaultMonth={range?.from}
-                      selected={range}
-                      onSelect={setRange}
-                      numberOfMonths={2}
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
-              <div className="grid gap-2">
-                <label htmlFor="event-type">Event Type</label>
-                <Select value={eventType} onValueChange={(v) => setEventType(v as EventType)}>
-                  <SelectTrigger id="event-type">
-                    <SelectValue placeholder="Select type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="working">Working Day</SelectItem>
-                    <SelectItem value="holiday">Holiday</SelectItem>
-                    <SelectItem value="exam">Exam Day</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <Button onClick={handleAddEvent}>
-                <Check className="w-4 h-4 mr-2" />
-                Apply to Calendar
-              </Button>
-            </div>
-          </div>
-        )}
-
-        <div className="flex justify-center">
-          <Calendar
+      <CardContent className="grid grid-cols-1 gap-6 justify-center">
+        <Calendar
             mode="multiple"
             modifiers={modifiers}
             modifiersClassNames={modifiersStyles}
-            className="rounded-md border"
+            className="rounded-md border self-center"
             numberOfMonths={role === 'admin' ? 2 : 3}
+            onDayClick={handleDayClick}
+            disabled={role !== 'admin' ? { before: new Date(0,0,0) } : undefined}
+            footer={
+                <div className="flex items-center gap-4 text-sm p-4 border-t">
+                    <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-primary" /> Exam Day</span>
+                    <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-muted border" /> Holiday</span>
+                    <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-background border" /> Working Day</span>
+                </div>
+            }
           />
-        </div>
       </CardContent>
     </Card>
   );
