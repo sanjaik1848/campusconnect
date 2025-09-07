@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { CalendarDays, Brush } from "lucide-react";
-import type { DayClickEventHandler, DateRange, DayPickerMultipleProps, DayPickerRangeProps } from "react-day-picker";
+import type { DayClickEventHandler, DateRange, DayPickerRangeProps } from "react-day-picker";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -37,8 +37,10 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const [editMode, setEditMode] = useState<EditMode>('holiday');
   const [range, setRange] = useState<DateRange | undefined>();
 
+  const isAdmin = role === 'admin';
+
   const handleDayClick: DayClickEventHandler = (day, modifiers) => {
-    if (role !== 'admin') return;
+    if (!isAdmin) return;
 
     const dayStart = startOfDay(day);
     
@@ -63,7 +65,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   };
 
   const handleApplyToRange = () => {
-    if (role !== 'admin' || !range || !range.from) return;
+    if (!isAdmin || !range || !range.from) return;
     
     const start = range.from;
     const end = range.to || range.from;
@@ -75,6 +77,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
 
     // Now, add the days in the range to the correct list based on the edit mode
     if (editMode === 'holiday') {
+        // Use Set to ensure uniqueness before spreading
         updatedHolidays = [...new Set([...updatedHolidays, ...daysInRange])];
     } else if (editMode === 'exam') {
         updatedExamDays = [...new Set([...updatedExamDays, ...daysInRange])];
@@ -93,13 +96,13 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
 
   const modifiersStyles = {
     holiday: { 
+        backgroundColor: 'hsl(var(--muted))',
         textDecoration: 'line-through', 
         color: 'hsl(var(--muted-foreground))'
     },
     exam: { 
         backgroundColor: 'hsl(var(--primary))', 
         color: 'hsl(var(--primary-foreground))',
-        borderRadius: '0.25rem'
     },
   };
 
@@ -121,7 +124,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
                 <RadioGroupItem value="exam" id="r-exam" />
                 <Label htmlFor="r-exam">Mark as Exam Day</Label>
             </div>
-             <div className="flex items-center space-x-2">
+             <div className="flex items-center spacex-2">
                 <RadioGroupItem value="working" id="r-working" />
                 <Label htmlFor="r-working">Set as Working Day</Label>
             </div>
@@ -138,7 +141,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
           <CalendarDays className="w-6 h-6" /> Semester Calendar
         </CardTitle>
         <CardDescription>
-            {role === 'admin' 
+            {isAdmin 
                 ? "Manage the academic calendar. Click dates or select a range to apply changes."
                 : "View the academic calendar for the current semester."
             }
@@ -147,18 +150,18 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
       <CardContent className="flex flex-col md:flex-row justify-center p-0">
         <div className="p-4 sm:p-6 flex justify-center">
             <Calendar
-                mode={role === 'admin' ? "range" : "multiple"}
-                selected={role === 'admin' ? range : [...holidays, ...examDays]}
-                onSelect={role === 'admin' ? setRange as DayPickerRangeProps['onSelect'] : undefined}
-                onDayClick={role === 'admin' ? handleDayClick : undefined}
+                mode={isAdmin ? "range" : "multiple"}
+                selected={isAdmin ? range : [...holidays, ...examDays]}
+                onSelect={isAdmin ? setRange as DayPickerRangeProps['onSelect'] : undefined}
+                onDayClick={isAdmin ? handleDayClick : undefined}
                 modifiers={modifiers}
                 modifiersStyles={modifiersStyles}
                 className="rounded-md border"
-                numberOfMonths={role === 'admin' ? 2 : 3}
+                numberOfMonths={isAdmin ? 2 : 3}
             />
         </div>
 
-        {role === 'admin' && <AdminControls />}
+        {isAdmin && <AdminControls />}
       </CardContent>
     </Card>
   );
