@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -10,7 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
-import { CalendarDays, Brush } from "lucide-react";
+import { CalendarDays, Brush, Square, Circle } from "lucide-react";
 import type { DateRange, DayClickEventHandler, SelectRangeEventHandler } from "react-day-picker";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -56,21 +55,22 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
     },
   };
 
-  // Handler for single day clicks
   const handleDayClick: DayClickEventHandler = (day, { holiday, exam }) => {
     if (!isAdmin) return;
 
-    const dayStart = startOfDay(day);
+    // Do not handle single day clicks when a range is actively being selected
+    if (range?.from && !range.to) return;
     
-    // If a range is selected, day clicks should not modify single days
-    // The user should use the 'Apply to Range' button instead.
-    if (range?.from && range?.to) return;
+    // Clear range selection when a single day is clicked
+    setRange(undefined);
+
+    const dayStart = startOfDay(day);
     
     let updatedHolidays = [...holidays];
     let updatedExamDays = [...examDays];
 
     // Remove from both lists first
-    updatedHolidays = updatedHoldays.filter(d => !isSameDay(d, dayStart));
+    updatedHolidays = updatedHolidays.filter(d => !isSameDay(d, dayStart));
     updatedExamDays = updatedExamDays.filter(d => !isSameDay(d, dayStart));
 
     // Add to the correct list based on edit mode
@@ -79,13 +79,12 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
     } else if (editMode === 'exam' && !exam) {
       updatedExamDays.push(dayStart);
     }
-    // If mode is 'working', it's already removed.
+    // If mode is 'working', it's already removed, so it becomes a working day.
 
     setHolidays(updatedHolidays);
     setExamDays(updatedExamDays);
   };
   
-  // Handler for selecting a range
   const handleRangeSelect: SelectRangeEventHandler = (selectedRange) => {
     if (!isAdmin) return;
     setRange(selectedRange);
@@ -95,7 +94,7 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
     if (!range?.from || !isAdmin) return;
 
     const start = startOfDay(range.from);
-    const end = startOfDay(range.to || range.from); // If no end date, use start date
+    const end = startOfDay(range.to || range.from);
 
     let affectedDays: Date[] = [];
     let currentDay = start;
@@ -124,7 +123,6 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
     // Reset range after applying
     setRange(undefined);
   };
-
 
   const AdminControls = () => (
      <div className="p-4 border-t md:border-t-0 md:border-l flex flex-col gap-4">
@@ -159,6 +157,16 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
               <Button onClick={() => setRange(undefined)} variant="outline" className="w-full">Clear Selection</Button>
           </div>
         )}
+        
+        <div className="pt-4 border-t space-y-2">
+            <h4 className="text-sm font-semibold">Legend</h4>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Square className="w-4 h-4" style={{ backgroundColor: 'hsl(var(--primary))' }} /> Exam Day
+            </div>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Square className="w-4 h-4" style={{ backgroundColor: 'hsl(var(--muted))' }} /> Holiday
+            </div>
+        </div>
     </div>
   );
 
@@ -194,5 +202,3 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
     </Card>
   );
 }
-
-    
