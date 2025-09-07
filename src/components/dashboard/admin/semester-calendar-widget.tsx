@@ -120,13 +120,6 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
                 className="rounded-md border"
                 numberOfMonths={role === 'admin' ? 2 : 3}
                 onDayClick={role === 'admin' ? handleDayClick : undefined}
-                footer={
-                    <div className="flex items-center justify-center gap-4 text-sm p-4 border-t mt-4">
-                        <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-sm bg-primary" /> Exam Day</span>
-                        <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-sm bg-background border" /> Working Day</span>
-                        <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-sm bg-background border text-muted-foreground line-through">H</div> Holiday</span>
-                    </div>
-                }
             />
         </div>
 
