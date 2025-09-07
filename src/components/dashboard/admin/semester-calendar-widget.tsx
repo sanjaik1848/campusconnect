@@ -10,9 +10,11 @@ import {
 } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { CalendarDays, Brush } from "lucide-react";
-import type { DayClickEventHandler } from "react-day-picker";
+import type { DayClickEventHandler, DateRange } from "react-day-picker";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { eachDayOfInterval, isSameDay } from "date-fns";
 
 type SemesterCalendarWidgetProps = {
     role: 'admin' | 'student' | 'teacher';
@@ -32,28 +34,54 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const [holidays, setHolidays] = useState<Date[]>(initialHolidays);
   const [examDays, setExamDays] = useState<Date[]>(initialExamDays);
   const [editMode, setEditMode] = useState<EditMode>('holiday');
+  const [range, setRange] = useState<DateRange | undefined>();
 
-  const isSameDay = (date1: Date, date2: Date) => date1.toDateString() === date2.toDateString();
 
   const handleDayClick: DayClickEventHandler = (day, modifiers) => {
     if (role !== 'admin' || modifiers.disabled) return;
 
     // First, remove the clicked day from all lists to reset its state
-    const newHolidays = holidays.filter(d => !isSameDay(d, day));
-    const newExamDays = examDays.filter(d => !isSameDay(d, day));
+    let newHolidays = holidays.filter(d => !isSameDay(d, day));
+    let newExamDays = examDays.filter(d => !isSameDay(d, day));
 
     // Then, add it to the correct list based on the current edit mode
-    if (editMode === 'holiday') {
+    if (editMode === 'holiday' && !modifiers.holiday) {
         setHolidays([...newHolidays, day]);
         setExamDays(newExamDays);
-    } else if (editMode === 'exam') {
+    } else if (editMode === 'exam' && !modifiers.exam) {
         setExamDays([...newExamDays, day]);
         setHolidays(newHolidays);
-    } else { // 'working' mode
+    } else { // 'working' mode or un-marking
         setHolidays(newHolidays);
         setExamDays(newExamDays);
     }
   };
+
+  const handleApplyToRange = () => {
+    if (!range || !range.from || !range.to) return;
+    
+    const daysInRange = eachDayOfInterval({ start: range.from, end: range.to });
+
+    let newHolidays = [...holidays];
+    let newExamDays = [...examDays];
+
+    daysInRange.forEach(day => {
+        // Remove from both lists first
+        newHolidays = newHolidays.filter(d => !isSameDay(d, day));
+        newExamDays = newExamDays.filter(d => !isSameDay(d, day));
+
+        // Add to the correct list
+        if (editMode === 'holiday') {
+            newHolidays.push(day);
+        } else if (editMode === 'exam') {
+            newExamDays.push(day);
+        }
+    });
+
+    setHolidays(newHolidays);
+    setExamDays(newExamDays);
+    setRange(undefined); // Reset range after applying
+  }
   
   const modifiers = {
     holiday: holidays,
@@ -78,6 +106,9 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
             <Brush className="w-5 h-5 text-primary" />
             <h3 className="font-semibold">Editing Tools</h3>
         </div>
+        <p className="text-xs text-muted-foreground">
+            Select a mode, then click a single date or select a date range and click "Apply to Range".
+        </p>
         <RadioGroup value={editMode} onValueChange={(value) => setEditMode(value as EditMode)}>
             <div className="flex items-center space-x-2">
                 <RadioGroupItem value="holiday" id="r-holiday" />
@@ -92,9 +123,8 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
                 <Label htmlFor="r-working">Set as Working Day</Label>
             </div>
         </RadioGroup>
-         <p className="text-xs text-muted-foreground mt-2">
-            Select a mode above, then click on any date in the calendar to apply the change.
-        </p>
+        
+        <Button onClick={handleApplyToRange} disabled={!range || !range.from}>Apply to Range</Button>
     </div>
   );
 
@@ -114,12 +144,15 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
       <CardContent className="flex flex-col md:flex-row justify-center p-0">
         <div className="p-4 sm:p-6 flex justify-center">
             <Calendar
-                mode="multiple"
+                mode={role === 'admin' ? "range" : "multiple"}
+                selected={role === 'admin' ? range : undefined}
+                onSelect={role === 'admin' ? setRange : undefined}
                 modifiers={modifiers}
                 modifiersStyles={modifiersStyles}
                 className="rounded-md border"
                 numberOfMonths={role === 'admin' ? 2 : 3}
                 onDayClick={role === 'admin' ? handleDayClick : undefined}
+                disabled={role !== 'admin'}
             />
         </div>
 
