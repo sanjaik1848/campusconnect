@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { CalendarDays, Check } from "lucide-react";
-import type { DateRange, DayClickEventHandler } from "react-day-picker";
+import type { DateRange } from "react-day-picker";
 import {
   Popover,
   PopoverContent,
@@ -38,6 +38,19 @@ type SemesterCalendarWidgetProps = {
     role: 'admin' | 'student' | 'teacher';
 }
 
+function getDaysInRange(dateRange: DateRange): Date[] {
+    if (!dateRange.from || !dateRange.to) return [];
+    const days = [];
+    let currentDate = new Date(dateRange.from);
+    const endDate = new Date(dateRange.to);
+    while (currentDate <= endDate) {
+        days.push(new Date(currentDate));
+        currentDate.setDate(currentDate.getDate() + 1);
+    }
+    return days;
+}
+
+
 export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const [range, setRange] = useState<DateRange | undefined>({
     from: new Date(),
@@ -46,44 +59,44 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const [eventType, setEventType] = useState<EventType>("working");
   const [events, setEvents] = useState<CalendarEvent[]>([]);
 
-  const handleDayClick: DayClickEventHandler = (day, modifiers) => {
-    // For this simplified demo, clicking a day will just log it.
-    // A full implementation would involve selecting ranges and types.
-    console.log("Day clicked:", day, modifiers);
-  };
-
   const handleAddEvent = () => {
     if (range) {
       setEvents([...events, { range, type: eventType }]);
     }
   };
 
-  const workingDays = events.filter(e => e.type === 'working').flatMap(e => {
-    const days = [];
-    if (!e.range.from || !e.range.to) return [];
-    for (let d = new Date(e.range.from); d <= e.range.to; d = addDays(d, 1)) {
-        days.push(new Date(d));
-    }
-    return days;
-  });
+  const workingDays = events
+    .filter((e) => e.type === "working")
+    .flatMap((e) => getDaysInRange(e.range));
+  const holidays = events
+    .filter((e) => e.type === "holiday")
+    .flatMap((e) => getDaysInRange(e.range));
+  const examDays = events
+    .filter((e) => e.type === "exam")
+    .flatMap((e) => getDaysInRange(e.range));
+  
+  const modifiers = {
+    working: workingDays,
+    holiday: holidays,
+    exam: examDays,
+  };
 
-  const holidays = events.filter(e => e.type === 'holiday').flatMap(e => {
-    const days = [];
-    if (!e.range.from || !e.range.to) return [];
-    for (let d = new Date(e.range.from); d <= e.range.to; d = addDays(d, 1)) {
-        days.push(new Date(d));
-    }
-    return days;
-  });
+  const modifiersStyles = {
+    working: { 
+        color: 'hsl(var(--foreground))',
+        fontWeight: '500'
+    },
+    holiday: { 
+        textDecoration: 'line-through', 
+        color: 'hsl(var(--muted-foreground))'
+    },
+    exam: { 
+        backgroundColor: 'hsl(var(--primary))', 
+        color: 'hsl(var(--primary-foreground))',
+        borderRadius: '0.25rem'
+    },
+  };
 
-  const examDays = events.filter(e => e.type === 'exam').flatMap(e => {
-    const days = [];
-    if (!e.range.from || !e.range.to) return [];
-    for (let d = new Date(e.range.from); d <= e.range.to; d = addDays(d, 1)) {
-        days.push(new Date(d));
-    }
-    return days;
-  });
 
   return (
     <Card id="semester-calendar">
@@ -158,14 +171,8 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
         <div className="flex justify-center">
           <Calendar
             mode="multiple"
-            selected={[...workingDays, ...holidays, ...examDays]}
-            onDayClick={handleDayClick}
-            modifiers={{ working: workingDays, holiday: holidays, exam: examDays }}
-            modifiersStyles={{
-              working: { color: 'var(--foreground)' },
-              holiday: { textDecoration: 'line-through', color: 'var(--muted-foreground)' },
-              exam: { backgroundColor: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' },
-            }}
+            modifiers={modifiers}
+            modifiersStyles={modifiersStyles}
             className="rounded-md border"
             numberOfMonths={role === 'admin' ? 2 : 3}
           />
