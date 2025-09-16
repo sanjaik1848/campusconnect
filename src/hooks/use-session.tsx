@@ -24,16 +24,18 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // This effect runs once on mount to initialize the role from localStorage.
+    let storedRole: Role | null = null;
     try {
-      const storedRole = localStorage.getItem('userRole') as Role | null;
-      if (storedRole) {
-        setRoleState(storedRole);
-      }
+      storedRole = localStorage.getItem('userRole') as Role | null;
     } catch (e) {
       console.error("Could not access localStorage:", e);
-    } finally {
-      setIsLoading(false);
     }
+    
+    if (storedRole) {
+      setRoleState(storedRole);
+    }
+    setIsLoading(false); // Set loading to false after attempting to read from storage
   }, []);
 
   const setRole = (newRole: Role) => {
