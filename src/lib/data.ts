@@ -1,4 +1,5 @@
 
+
 export type Coordinates = {
     lat: number;
     lng: number;
@@ -47,6 +48,36 @@ export const teachers: Teacher[] = [
       { day: 'Wednesday', startTime: '09:00', endTime: '10:00', classroomId: 'cr2' },
       { day: 'Friday', startTime: '13:00', endTime: '14:00', classroomId: 'cr2' },
     ]
+  },
+  {
+    id: "t3",
+    name: "Dr. Olivia Chen",
+    avatar: "https://placehold.co/100x100.png",
+    subject: "Mechanical Engineering",
+    status: "Lab Duty",
+    location: "Mechanical Lab B",
+    defaultLocation: "Office 305, Engineering Block",
+    coordinates: { lat: 10.9380, lng: 76.9375 },
+  },
+  {
+    id: "t4",
+    name: "Prof. Ben Isaac",
+    avatar: "https://placehold.co/100x100.png",
+    subject: "Literature",
+    status: "Unavailable",
+    location: "Off Campus",
+    defaultLocation: "Office 112, Arts Building",
+    coordinates: { lat: 10.9398, lng: 76.9362 },
+  },
+  {
+    id: "t5",
+    name: "Mrs. Hannah Kim",
+    avatar: "https://placehold.co/100x100.png",
+    subject: "Information Technology",
+    status: "In Office",
+    location: "Office 208, Tech Building",
+    defaultLocation: "Office 208, Tech Building",
+    coordinates: { lat: 10.9384, lng: 76.9367 },
   }
 ];
 
@@ -343,3 +374,4 @@ export const mockFullAttendanceLog = {
      { id: 'att6', student: 'John Doe', time: 'Not Marked', date: '2024-05-22', status: 'Absent' },
   ]
 };
+
