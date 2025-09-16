@@ -1,7 +1,7 @@
 
 import { CampusMapWidget } from "@/components/dashboard/campus-map-widget";
 import { StatusUpdateWidget } from "@/components/dashboard/teacher/status-update-widget";
-import { AttendanceLogWidget } from "@/components/dashboard/teacher/attendance-log-widget";
+import { TeacherAnalyticsWidget } from "@/components/dashboard/teacher/teacher-analytics-widget";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -33,12 +33,12 @@ export default function TeacherDashboard() {
                     </Button>
                 </CardContent>
             </Card>
-           <AttendanceLogWidget />
+           <TeacherAnalyticsWidget />
              <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><LineChart className="w-5 h-5" /> Student Performance</CardTitle>
+                    <CardTitle className="flex items-center gap-2"><LineChart className="w-5 h-5" /> Detailed Performance</CardTitle>
                     <CardDescription>
-                        View detailed performance metrics and generate AI-powered analytics for your students.
+                        Search for any student to view their full performance metrics and generate AI-powered analytics.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
