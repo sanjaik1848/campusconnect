@@ -1,12 +1,11 @@
 
-import { DepartmentHubWidget } from "@/components/dashboard/department-hub-widget";
 import { CampusMapWidget } from "@/components/dashboard/campus-map-widget";
 import { StatusUpdateWidget } from "@/components/dashboard/teacher/status-update-widget";
 import { AttendanceLogWidget } from "@/components/dashboard/teacher/attendance-log-widget";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowRight, LineChart } from "lucide-react";
+import { ArrowRight, LineChart, Bot } from "lucide-react";
 
 
 export default function TeacherDashboard() {
@@ -19,7 +18,21 @@ export default function TeacherDashboard() {
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-           <DepartmentHubWidget role="teacher" />
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><Bot className="w-5 h-5" /> AI Department Assistant</CardTitle>
+                    <CardDescription>
+                        Generate educational content, draft announcements, or get ideas for lesson plans.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button asChild>
+                        <Link href="/assistant">
+                            Go to AI Assistant <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
+                </CardContent>
+            </Card>
            <AttendanceLogWidget />
              <Card>
                 <CardHeader>

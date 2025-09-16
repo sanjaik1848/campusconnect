@@ -196,7 +196,7 @@ export function AttendanceWidget() {
   const getStatusContent = () => {
     if (!isClient) {
         return (
-             <div className="flex items-center gap-2 text-muted-foreground">
+             <div className="flex items-center justify-center gap-2 text-muted-foreground p-4">
                 <Hourglass className="w-5 h-5 animate-spin" />
                 <span>Initializing...</span>
              </div>
@@ -205,14 +205,14 @@ export function AttendanceWidget() {
     switch(attendanceStatus) {
       case 'marked':
         return (
-          <div className="flex items-center gap-2 text-green-600">
+          <div className="flex items-center gap-2 text-green-600 p-4 justify-center">
             <CheckCircle className="w-5 h-5" />
             <span>Attendance marked successfully for today.</span>
           </div>
         )
       case 'failed':
          return (
-          <div className="flex items-center gap-2 text-destructive">
+          <div className="flex items-center gap-2 text-destructive p-4 justify-center">
             <XCircle className="w-5 h-5" />
             <span>Attendance marking failed. Please try again.</span>
           </div>
@@ -230,20 +230,7 @@ export function AttendanceWidget() {
 
   return (
     <Card id="attendance">
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          <div className="bg-primary/10 text-primary p-2 rounded-full">
-            <UserCheck className="w-6 h-6" />
-          </div>
-          <div className="flex-1">
-            <CardTitle className="font-headline text-xl">Attendance</CardTitle>
-            <CardDescription>
-              Mark your attendance using live validation.
-            </CardDescription>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
+      <CardContent className="p-6">
         {isClient && locationError && !location && <p className="text-sm text-destructive mb-4">{locationError}</p>}
         {getStatusContent()}
         <p className="text-xs text-muted-foreground mt-4 text-center">You can only mark attendance during scheduled class hours.</p>

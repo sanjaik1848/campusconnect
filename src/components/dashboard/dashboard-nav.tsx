@@ -23,6 +23,7 @@ import {
   UserCog,
   FileClock,
   LineChart,
+  Bot,
 } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
 
@@ -30,6 +31,7 @@ const studentNavItems = [
     { href: "/student", label: "Dashboard", icon: LayoutDashboard },
     { href: "/staff", label: "Find Staff", icon: Users },
     { href: "/events", label: "Events", icon: Megaphone },
+    { href: "/assistant", label: "AI Assistant", icon: Bot },
     { href: "/student/analytics", label: "Analytics", icon: LineChart },
     { href: "/appointments", label: "Appointments", icon: Calendar },
     { href: "/meetings", label: "Meetings", icon: Video },
@@ -42,6 +44,7 @@ const teacherNavItems = [
     { href: "/teacher", label: "Dashboard", icon: LayoutDashboard },
     { href: "/attendance-log", label: "Attendance Log", icon: FileClock },
     { href: "/student-performance", label: "Performance", icon: LineChart },
+    { href: "/assistant", label: "AI Assistant", icon: Bot },
     { href: "/events", label: "Events", icon: Megaphone },
     { href: "/appointments", label: "Appointments", icon: Calendar },
     { href: "/meetings", label: "Meetings", icon: Video },
