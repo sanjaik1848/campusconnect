@@ -1,3 +1,7 @@
+
+"use client";
+
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -13,30 +17,70 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { ClipboardCheck, CheckCircle, XCircle, UserCheck, UserX } from "lucide-react";
+import { ClipboardCheck, CheckCircle, XCircle, UserCheck, UserX, BookOpen } from "lucide-react";
 
-const mockAttendanceLog = [
-    { id: 'att1', student: 'Alex Johnson', time: '09:01 AM', date: '2024-05-21', status: 'Verified', location: 'Classroom A' },
-    { id: 'att2', student: 'Maria Garcia', time: '09:03 AM', date: '2024-05-21', status: 'Verified', location: 'Classroom A' },
-    { id: 'att3', student: 'Sam Wilson', time: '09:05 AM', date: '2024-05-21', status: 'Failed', location: 'Library' },
-    { id: 'att4', student: 'John Doe', time: 'Not Marked', date: '2024-05-21', status: 'Absent', location: '-' },
-];
+// Expanded mock data to represent multiple classes
+const mockFullAttendanceLog = {
+  'CS101': [
+    { id: 'att1', student: 'Alex Johnson', time: '09:01 AM', date: '2024-05-21', status: 'Verified' },
+    { id: 'att2', student: 'Maria Garcia', time: '09:03 AM', date: '2024-05-21', status: 'Verified' },
+  ],
+  'PHY203': [
+    { id: 'att3', student: 'Sam Wilson', time: '09:05 AM', date: '2024-05-21', status: 'Failed' },
+    { id: 'att4', student: 'John Doe', time: 'Not Marked', date: '2024-05-21', status: 'Absent' },
+  ],
+  'LIT310': [
+     { id: 'att5', student: 'Alex Johnson', time: '11:02 AM', date: '2024-05-22', status: 'Verified' },
+     { id: 'att6', student: 'John Doe', time: 'Not Marked', date: '2024-05-22', status: 'Absent' },
+  ]
+};
+
+// Mock classes assigned to the current teacher
+const teacherClasses = ['CS101', 'PHY203'];
+
 
 export function AttendanceLogWidget() {
-  const presentCount = mockAttendanceLog.filter(log => log.status === 'Verified').length;
-  const absentCount = mockAttendanceLog.filter(log => log.status === 'Absent' || log.status === 'Failed').length;
+  const [selectedClass, setSelectedClass] = useState(teacherClasses[0]);
+
+  const attendanceLog = mockFullAttendanceLog[selectedClass as keyof typeof mockFullAttendanceLog] || [];
+  const presentCount = attendanceLog.filter(log => log.status === 'Verified').length;
+  const absentCount = attendanceLog.filter(log => log.status === 'Absent' || log.status === 'Failed').length;
 
   return (
     <Card id="attendance-log">
       <CardHeader>
-        <div className="flex items-center gap-3">
-            <div className="bg-primary/10 text-primary p-2 rounded-full">
-                <ClipboardCheck className="w-6 h-6" />
+        <div className="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-3">
+                <div className="bg-primary/10 text-primary p-2 rounded-full">
+                    <ClipboardCheck className="w-6 h-6" />
+                </div>
+                <div className="flex-1">
+                    <CardTitle className="font-headline text-xl">Attendance Log</CardTitle>
+                    <CardDescription>Real-time attendance records for your classes.</CardDescription>
+                </div>
             </div>
-            <div className="flex-1">
-                <CardTitle className="font-headline text-xl">Attendance Log</CardTitle>
-                <CardDescription>Real-time attendance records for your class.</CardDescription>
+             <div className="w-full sm:w-auto">
+                <Select value={selectedClass} onValueChange={setSelectedClass}>
+                    <SelectTrigger className="w-full sm:w-[180px]">
+                        <div className="flex items-center gap-2">
+                            <BookOpen className="w-4 h-4 text-muted-foreground" />
+                            <SelectValue placeholder="Select a class" />
+                        </div>
+                    </SelectTrigger>
+                    <SelectContent>
+                        {teacherClasses.map(className => (
+                            <SelectItem key={className} value={className}>{className}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
             </div>
         </div>
       </CardHeader>
@@ -66,17 +110,25 @@ export function AttendanceLogWidget() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {mockAttendanceLog.map((log) => (
-              <TableRow key={log.id}>
-                <TableCell className="font-medium">{log.student}</TableCell>
-                <TableCell>{log.time}</TableCell>
-                <TableCell>
-                  {log.status === 'Verified' && <Badge><CheckCircle className="w-3 h-3 mr-1" />Verified</Badge>}
-                  {log.status === 'Failed' && <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />Failed</Badge>}
-                  {log.status === 'Absent' && <Badge variant="secondary">Absent</Badge>}
-                </TableCell>
-              </TableRow>
-            ))}
+            {attendanceLog.length > 0 ? (
+                attendanceLog.map((log) => (
+                <TableRow key={log.id}>
+                    <TableCell className="font-medium">{log.student}</TableCell>
+                    <TableCell>{log.time}</TableCell>
+                    <TableCell>
+                    {log.status === 'Verified' && <Badge><CheckCircle className="w-3 h-3 mr-1" />Verified</Badge>}
+                    {log.status === 'Failed' && <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />Failed</Badge>}
+                    {log.status === 'Absent' && <Badge variant="secondary">Absent</Badge>}
+                    </TableCell>
+                </TableRow>
+                ))
+            ) : (
+                <TableRow>
+                    <TableCell colSpan={3} className="text-center text-muted-foreground">
+                        No attendance records for this class yet.
+                    </TableCell>
+                </TableRow>
+            )}
           </TableBody>
         </Table>
       </CardContent>
