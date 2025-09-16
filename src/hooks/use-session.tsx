@@ -24,23 +24,21 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // This effect runs once on the client after the component mounts.
-    // It checks localStorage for the role and updates the state.
     try {
-        const storedRole = localStorage.getItem('userRole') as Role | null;
-        if (storedRole) {
-            setRoleState(storedRole);
-        }
+      const storedRole = localStorage.getItem('userRole') as Role | null;
+      if (storedRole) {
+        setRoleState(storedRole);
+      }
     } catch (e) {
-        console.error("Could not access localStorage:", e);
+      console.error("Could not access localStorage:", e);
     } finally {
-        setIsLoading(false); // End loading state after checking.
+      setIsLoading(false);
     }
   }, []);
 
   const setRole = (newRole: Role) => {
     try {
-        localStorage.setItem('userRole', newRole);
+      localStorage.setItem('userRole', newRole);
     } catch (e) {
         console.error("Could not access localStorage:", e);
     }

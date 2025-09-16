@@ -42,7 +42,6 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
   const modifiers = {
     holiday: holidays,
     exam: examDays,
-    selected: range,
   };
 
   const modifiersStyles = {
@@ -189,8 +188,8 @@ export function SemesterCalendarWidget({ role }: SemesterCalendarWidgetProps) {
       <CardContent className="flex flex-col md:flex-row justify-center p-0">
         <div className="p-4 sm:p-6 flex justify-center">
             <Calendar
-                mode="range"
-                selected={isAdmin ? range : { from: undefined, to: undefined }}
+                mode={isAdmin ? "range" : "default"}
+                selected={isAdmin ? range : undefined}
                 onSelect={isAdmin ? handleRangeSelect : undefined}
                 onDayClick={isAdmin ? handleDayClick : undefined}
                 modifiers={modifiers}
