@@ -22,11 +22,12 @@ export default function LoginForm() {
     setIsLoading(true);
     // Mock login behavior
     setTimeout(() => {
-        let route = '';
         if (selectedRole) {
-            route = `/${selectedRole}`;
             setRole(selectedRole);
+            const route = `/${selectedRole}`;
             router.push(route);
+            // We refresh the page to ensure all server components are re-rendered with the new role.
+            router.refresh(); 
         } else {
              toast({
                 variant: "destructive",
