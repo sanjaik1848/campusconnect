@@ -328,3 +328,18 @@ export const mockStudentAttendanceLogs = [
     { date: '2024-05-19', subject: 'PHY203', status: 'present' },
     { date: '2024-05-20', subject: 'LIT310', status: 'late' },
 ];
+
+export const mockFullAttendanceLog = {
+  'CS101': [
+    { id: 'att1', student: 'Alex Johnson', time: '09:01 AM', date: '2024-05-21', status: 'Verified' },
+    { id: 'att2', student: 'Maria Garcia', time: '09:03 AM', date: '2024-05-21', status: 'Verified' },
+  ],
+  'PHY203': [
+    { id: 'att3', student: 'Sam Wilson', time: '09:05 AM', date: '2024-05-21', status: 'Failed' },
+    { id: 'att4', student: 'John Doe', time: 'Not Marked', date: '2024-05-21', status: 'Absent' },
+  ],
+  'LIT310': [
+     { id: 'att5', student: 'Alex Johnson', time: '11:02 AM', date: '2024-05-22', status: 'Verified' },
+     { id: 'att6', student: 'John Doe', time: 'Not Marked', date: '2024-05-22', status: 'Absent' },
+  ]
+};
