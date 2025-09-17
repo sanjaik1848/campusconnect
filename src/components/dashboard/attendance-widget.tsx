@@ -94,19 +94,11 @@ export function AttendanceWidget() {
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
-        if (error instanceof Error && error.name === "NotFoundError") {
-            toast({
-              variant: 'destructive',
-              title: 'Camera Not Found',
-              description: 'No camera was found on your device. Please connect a camera and try again.',
-            });
-        } else {
-             toast({
-              variant: 'destructive',
-              title: 'Camera Access Denied',
-              description: 'Please enable camera permissions in your browser settings to use this app.',
-            });
-        }
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions in your browser settings to use this app.',
+        });
       }
     };
 

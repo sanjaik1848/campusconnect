@@ -23,8 +23,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { studentDetails, updateStudentReferencePhoto } from '@/lib/data';
-import { User, Camera, Upload, Save, Video, CircleUserRound, Loader2, AlertCircle } from 'lucide-react';
+import { studentDetails } from '@/lib/data';
+import { User, Camera, Save, Video, CircleUserRound, Loader2, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 
@@ -64,12 +64,17 @@ export function ProfileWidget() {
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions in your browser settings.',
+        });
       }
     };
 
     getCameraPermission();
 
-  }, [isCaptureDialogOpen]);
+  }, [isCaptureDialogOpen, toast]);
 
 
   const captureFrame = () => {
@@ -177,17 +182,16 @@ export function ProfileWidget() {
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex justify-center items-center rounded-md overflow-hidden border">
-                    {hasCameraPermission ? (
-                        <video ref={videoRef} className="w-full aspect-video bg-muted" autoPlay muted />
-                    ) : (
-                        <div className="w-full aspect-video flex items-center justify-center bg-muted">
-                             <Alert variant="destructive" className="w-auto">
-                                <AlertTitle>Camera Access Denied</AlertTitle>
-                                <AlertDescription>Please enable camera permissions.</AlertDescription>
-                            </Alert>
-                        </div>
-                    )}
+                    <video ref={videoRef} className="w-full aspect-video bg-muted" autoPlay muted />
                 </div>
+                 {!hasCameraPermission && (
+                    <Alert variant="destructive">
+                        <AlertTitle>Camera Access Required</AlertTitle>
+                        <AlertDescription>
+                        Please enable camera permissions in your browser settings.
+                        </AlertDescription>
+                    </Alert>
+                )}
                 <DialogFooter>
                     <Button variant="outline" onClick={() => setCaptureDialogOpen(false)}>Cancel</Button>
                     <Button onClick={captureFrame} disabled={!hasCameraPermission}>
