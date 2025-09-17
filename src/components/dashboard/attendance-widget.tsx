@@ -5,9 +5,6 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { UserCheck, Camera, MapPin, Loader2, CheckCircle, XCircle, Wifi, Hourglass } from "lucide-react";
@@ -44,35 +41,36 @@ export function AttendanceWidget() {
   useEffect(() => {
     if (!isClient) return;
 
-    // Get location
-    setIsFetchingLocation(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
-        setLocation(`Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`);
-        setLocationError(null);
-        setIsFetchingLocation(false);
-      },
-      (error) => {
-        let message = "Could not get location. Please ensure location services are enabled.";
-        if (error.code === error.PERMISSION_DENIED) {
-            message = "Location access was denied. Please enable it in your browser settings.";
-        } else if (error.code === error.POSITION_UNAVAILABLE) {
-            message = "Location information is currently unavailable.";
-        }
-        setLocationError(message);
-        setLocation(null);
-        setIsFetchingLocation(false);
-      }
-    );
+    const fetchPrerequisites = async () => {
+        // Get location
+        setIsFetchingLocation(true);
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            setLocation(`Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`);
+            setLocationError(null);
+            setIsFetchingLocation(false);
+          },
+          (error) => {
+            let message = "Could not get location. Please ensure location services are enabled.";
+            if (error.code === error.PERMISSION_DENIED) {
+                message = "Location access was denied. Please enable it in your browser settings.";
+            } else if (error.code === error.POSITION_UNAVAILABLE) {
+                message = "Location information is currently unavailable.";
+            }
+            setLocationError(message);
+            setLocation(null);
+            setIsFetchingLocation(false);
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
 
-    // Get public IP
-    const fetchIp = async () => {
+        // Get public IP
         const { ip } = await getPublicIpAddress();
         setIpAddress(ip || 'Could not fetch IP');
     };
-    fetchIp();
 
+    fetchPrerequisites();
   }, [isClient]);
 
   useEffect(() => {
@@ -302,5 +300,3 @@ export function AttendanceWidget() {
     </Card>
   );
 }
-
-    
