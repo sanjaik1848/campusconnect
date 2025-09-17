@@ -42,14 +42,14 @@ const studentNavItems = [
 
 const teacherNavItems = [
     { href: "/teacher", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/attendance-log", label: "Attendance Log", icon: FileClock },
-    { href: "/student-performance", label: "Performance", icon: LineChart },
+    { href: "/staff", label: "Find Staff", icon: Users },
     { href: "/events", label: "Events", icon: Megaphone },
+    { href: "/assistant", label: "AI Assistant", icon: Bot },
+    { href: "/student-performance", label: "Analytics", icon: LineChart },
     { href: "/appointments", label: "Appointments", icon: Calendar },
     { href: "/meetings", label: "Meetings", icon: Video },
     { href: "/learning", label: "Learning", icon: BookOpen },
     { href: "/calendar", label: "Semester Calendar", icon: CalendarDays },
-    { href: "/status", label: "Update Status", icon: UserCog },
 ];
 
 const adminNavItems = [
