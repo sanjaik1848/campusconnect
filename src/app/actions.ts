@@ -7,7 +7,7 @@ import { generateTimetable } from '@/ai/flows/generate-timetable-flow';
 import { analyzeAttendance, AnalyzeAttendanceInput, AnalyzeAttendanceOutput } from '@/ai/flows/analyze-attendance-flow';
 import type { GenerateTimetableInput, GenerateTimetableOutput } from '@/ai/schemas';
 import { headers } from 'next/headers';
-import { courses, teachers, departments, notifications, classrooms, assignments, studentDetails, campusZones, mockStudentAttendanceLogs, updateStudentReferencePhoto } from '@/lib/data';
+import { courses, teachers, departments, notifications, classrooms, assignments, studentDetails, campusZones, mockStudentAttendanceLogs, updateStudentReferencePhoto, approveReferencePhoto as approvePhoto, rejectReferencePhoto as rejectPhoto, students } from '@/lib/data';
 
 type CheckAttendanceInput = {
   photoDataUri: string;
@@ -147,10 +147,14 @@ export async function generateTimetableAction(input: GenerateTimetableInput): Pr
 export async function analyzeAttendanceAction(studentId: string): Promise<AnalyzeAttendanceOutput> {
     // In a real app, you would fetch all this data from your database based on the studentId.
     // For this demo, we'll use mocked data.
+    const student = students.find(s => s.id === studentId);
+    if (!student) {
+        throw new Error("Student not found");
+    }
     const input: AnalyzeAttendanceInput = {
-        studentName: studentDetails.name,
-        studentId: 's1',
-        course: studentDetails.class,
+        studentName: student.name,
+        studentId: student.id,
+        course: studentDetails.class, // This should be dynamic per student
         semester: studentDetails.semester,
         attendanceLogs: mockStudentAttendanceLogs,
         totalSessions: 100, // Mocked total sessions for the semester so far
@@ -192,4 +196,22 @@ export async function saveStudentReferencePhotoAction(dataUri: string): Promise<
         console.error("Failed to save reference photo:", error);
         return { success: false };
     }
+}
+
+export async function approveReferencePhotoAction(studentId: string): Promise<{ success: boolean }> {
+    // This is mocked. In a real app, you'd look up the student by ID.
+    if (studentId === studentDetails.id) {
+        approvePhoto();
+        return { success: true };
+    }
+    return { success: false };
+}
+
+export async function rejectReferencePhotoAction(studentId: string): Promise<{ success: boolean }> {
+    // This is mocked.
+    if (studentId === studentDetails.id) {
+        rejectPhoto();
+        return { success: true };
+    }
+    return { success: false };
 }

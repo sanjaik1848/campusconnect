@@ -86,13 +86,16 @@ export type Student = {
     name: string;
     avatar: string;
     attendance: number;
+    // For the approval flow
+    currentPhoto: string;
+    pendingPhoto: string | null;
 }
 
 export const students: Student[] = [
-    { id: 's1', name: 'Alex Johnson', avatar: 'https://placehold.co/100x100.png', attendance: 85 },
-    { id: 's2', name: 'Maria Garcia', avatar: 'https://placehold.co/100x100.png', attendance: 85 },
-    { id: 's3', name: 'Sam Wilson', avatar: 'https://placehold.co/100x100.png', attendance: 71 },
-    { id: 's4', name: 'John Doe', avatar: 'https://placehold.co/100x100.png', attendance: 95 },
+    { id: 's1', name: 'Alex Johnson', avatar: 'https://placehold.co/100x100.png', attendance: 85, currentPhoto: 'https://placehold.co/400x400.png', pendingPhoto: 'https://placehold.co/400x400.png' },
+    { id: 's2', name: 'Maria Garcia', avatar: 'https://placehold.co/100x100.png', attendance: 85, currentPhoto: 'https://placehold.co/400x400.png', pendingPhoto: null },
+    { id: 's3', name: 'Sam Wilson', avatar: 'https://placehold.co/100x100.png', attendance: 71, currentPhoto: 'https://placehold.co/400x400.png', pendingPhoto: null },
+    { id: 's4', name: 'John Doe', avatar: 'https://placehold.co/100x100.png', attendance: 95, currentPhoto: 'https://placehold.co/400x400.png', pendingPhoto: null },
 ];
 
 
@@ -283,12 +286,34 @@ export let studentDetails = {
   department: "Computer Science & Engineering",
   class: "2nd Year, Section A",
   semester: "4th Semester",
+  // The active photo, used for verification
   referencePhoto: "https://placehold.co/400x400.png",
+  // A new photo waiting for admin approval
+  pendingReferencePhoto: "https://placehold.co/400x400.png", // Let's pretend there's one pending initially
+  // Status of the reference photo
+  referencePhotoStatus: "pending" as "approved" | "pending" | "rejected",
 };
 
 export function updateStudentReferencePhoto(dataUri: string) {
-    studentDetails.referencePhoto = dataUri;
+    studentDetails.pendingReferencePhoto = dataUri;
+    studentDetails.referencePhotoStatus = 'pending';
 }
+
+export function approveReferencePhoto() {
+    if (studentDetails.pendingReferencePhoto) {
+        studentDetails.referencePhoto = studentDetails.pendingReferencePhoto;
+        studentDetails.pendingReferencePhoto = null;
+        studentDetails.referencePhotoStatus = 'approved';
+    }
+}
+
+export function rejectReferencePhoto() {
+    if (studentDetails.pendingReferencePhoto) {
+        studentDetails.pendingReferencePhoto = null;
+        studentDetails.referencePhotoStatus = 'rejected';
+    }
+}
+
 
 
 export const attendanceSummary = {
