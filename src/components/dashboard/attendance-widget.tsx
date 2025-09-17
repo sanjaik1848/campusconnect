@@ -27,6 +27,7 @@ import { classrooms } from "@/lib/data";
 export function AttendanceWidget() {
   const [location, setLocation] = useState<string | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [isFetchingLocation, setIsFetchingLocation] = useState(true);
   const [ipAddress, setIpAddress] = useState<string | null>(null);
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -42,15 +43,26 @@ export function AttendanceWidget() {
 
   useEffect(() => {
     if (!isClient) return;
+
     // Get location
+    setIsFetchingLocation(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
         setLocation(`Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`);
+        setLocationError(null);
+        setIsFetchingLocation(false);
       },
       (error) => {
-        setLocationError("Could not get location. Please enable location services.");
+        let message = "Could not get location. Please ensure location services are enabled.";
+        if (error.code === error.PERMISSION_DENIED) {
+            message = "Location access was denied. Please enable it in your browser settings.";
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+            message = "Location information is currently unavailable.";
+        }
+        setLocationError(message);
         setLocation(null);
+        setIsFetchingLocation(false);
       }
     );
 
@@ -119,7 +131,7 @@ export function AttendanceWidget() {
       toast({
         variant: "destructive",
         title: "Location Error",
-        description: locationError || "Location not available.",
+        description: locationError || "Location not available. Please enable location services and try again.",
       });
     }
   };
@@ -194,11 +206,11 @@ export function AttendanceWidget() {
   };
   
   const getStatusContent = () => {
-    if (!isClient) {
+    if (!isClient || isFetchingLocation) {
         return (
              <div className="flex items-center justify-center gap-2 text-muted-foreground p-4">
                 <Hourglass className="w-5 h-5 animate-spin" />
-                <span>Initializing...</span>
+                <span>Initializing and getting location...</span>
              </div>
         )
     }
@@ -231,7 +243,12 @@ export function AttendanceWidget() {
   return (
     <Card id="attendance">
       <CardContent className="p-6">
-        {isClient && locationError && !location && <p className="text-sm text-destructive mb-4">{locationError}</p>}
+        {isClient && locationError && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertTitle>Location Error</AlertTitle>
+              <AlertDescription>{locationError}</AlertDescription>
+            </Alert>
+        )}
         {getStatusContent()}
         <p className="text-xs text-muted-foreground mt-4 text-center">You can only mark attendance during scheduled class hours.</p>
       </CardContent>
@@ -285,3 +302,5 @@ export function AttendanceWidget() {
     </Card>
   );
 }
+
+    
