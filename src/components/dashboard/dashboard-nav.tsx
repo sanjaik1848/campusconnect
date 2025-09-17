@@ -44,7 +44,6 @@ const teacherNavItems = [
     { href: "/teacher", label: "Dashboard", icon: LayoutDashboard },
     { href: "/attendance-log", label: "Attendance Log", icon: FileClock },
     { href: "/student-performance", label: "Performance", icon: LineChart },
-    { href: "/assistant", label: "AI Assistant", icon: Bot },
     { href: "/events", label: "Events", icon: Megaphone },
     { href: "/appointments", label: "Appointments", icon: Calendar },
     { href: "/meetings", label: "Meetings", icon: Video },
@@ -68,7 +67,7 @@ export function DashboardNav() {
   const pathname = usePathname();
   const { role } = useSession();
 
-  let navItems = studentNavItems;
+  let navItems = studentNavItems; // Default to student
   if (role === 'teacher') {
     navItems = teacherNavItems;
   } else if (role === 'admin') {
