@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowRight, LineChart, Bot } from "lucide-react";
+import { AttendanceLogWidget } from "@/components/dashboard/teacher/attendance-log-widget";
 
 
 export default function TeacherDashboard() {
@@ -34,6 +35,7 @@ export default function TeacherDashboard() {
                 </CardContent>
             </Card>
            <TeacherAnalyticsWidget />
+            <AttendanceLogWidget />
              <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2"><LineChart className="w-5 h-5" /> Detailed Performance</CardTitle>
