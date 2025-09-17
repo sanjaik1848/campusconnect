@@ -21,7 +21,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { studentDetails, updateStudentReferencePhoto } from '@/lib/data';
 import { User, Camera, Upload, Save, Video, CircleUserRound, Loader2, AlertCircle } from 'lucide-react';
