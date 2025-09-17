@@ -7,7 +7,7 @@ import { generateTimetable } from '@/ai/flows/generate-timetable-flow';
 import { analyzeAttendance, AnalyzeAttendanceInput, AnalyzeAttendanceOutput } from '@/ai/flows/analyze-attendance-flow';
 import type { GenerateTimetableInput, GenerateTimetableOutput } from '@/ai/schemas';
 import { headers } from 'next/headers';
-import { courses, teachers, departments, notifications, classrooms, assignments, studentDetails, campusZones, mockStudentAttendanceLogs } from '@/lib/data';
+import { courses, teachers, departments, notifications, classrooms, assignments, studentDetails, campusZones, mockStudentAttendanceLogs, updateStudentReferencePhoto } from '@/lib/data';
 
 type CheckAttendanceInput = {
   photoDataUri: string;
@@ -179,5 +179,17 @@ export async function getPublicIpAddress(): Promise<{ ip: string | null }> {
     } catch (error) {
         console.error('Failed to fetch public IP:', error);
         return { ip: null };
+    }
+}
+
+export async function saveStudentReferencePhotoAction(dataUri: string): Promise<{ success: boolean }> {
+    try {
+        // In a real app, this would save to a database.
+        // Here, we just update the mock data in memory.
+        updateStudentReferencePhoto(dataUri);
+        return { success: true };
+    } catch (error) {
+        console.error("Failed to save reference photo:", error);
+        return { success: false };
     }
 }

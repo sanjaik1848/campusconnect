@@ -277,7 +277,7 @@ export const courses: Course[] = [
 ];
 
 
-export const studentDetails = {
+export let studentDetails = {
   name: "Alex Johnson",
   id: "s1",
   department: "Computer Science & Engineering",
@@ -285,6 +285,11 @@ export const studentDetails = {
   semester: "4th Semester",
   referencePhoto: "https://placehold.co/400x400.png",
 };
+
+export function updateStudentReferencePhoto(dataUri: string) {
+    studentDetails.referencePhoto = dataUri;
+}
+
 
 export const attendanceSummary = {
   percentage: 85,
@@ -374,4 +379,3 @@ export const mockFullAttendanceLog = {
      { id: 'att6', student: 'John Doe', time: 'Not Marked', date: '2024-05-22', status: 'Absent' },
   ]
 };
-
